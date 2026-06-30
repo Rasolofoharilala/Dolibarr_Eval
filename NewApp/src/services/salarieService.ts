@@ -13,16 +13,13 @@ export async function getSalaries(): Promise<Salarie[]> {
     throw new Error('Configuration API Dolibarr manquante')
   }
 
-  const response = await fetch(
-    `${API_URL}/users?sortfield=t.rowid&sortorder=ASC&limit=100`,
-    {
-      method: 'GET',
-      headers: {
-        Accept: 'application/json',
-        DOLAPIKEY: API_KEY,
-      },
+  const response = await fetch(`${API_URL}/users?sortfield=t.rowid&sortorder=ASC&limit=100`, {
+    method: 'GET',
+    headers: {
+      Accept: 'application/json',
+      DOLAPIKEY: API_KEY,
     },
-  )
+  })
 
   if (!response.ok) {
     throw new Error(`Erreur API Dolibarr : ${response.status}`)

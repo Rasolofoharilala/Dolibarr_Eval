@@ -13,7 +13,7 @@ export const useSalarieStore = defineStore('salarie', () => {
     loading.value = true
     error.value = null
 
-  try {
+    try {
       salaries.value = await getSalaries()
     } catch (err) {
       error.value = 'Impossible de charger les salariés'

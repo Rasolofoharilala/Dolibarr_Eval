@@ -17,10 +17,7 @@ const filteredSalaries = computed(() => {
   }
 
   return salaries.value.filter((salarie) => {
-    return [salarie.nom, salarie.genre, salarie.identifiant]
-      .join(' ')
-      .toLowerCase()
-      .includes(value)
+    return [salarie.nom, salarie.genre, salarie.identifiant].join(' ').toLowerCase().includes(value)
   })
 })
 
@@ -40,11 +37,7 @@ onMounted(() => {
     <section class="filters" aria-label="Filtres salaries">
       <label class="field">
         <span>Filtre multi criteres</span>
-        <input
-          v-model="search"
-          type="search"
-          placeholder="Nom, genre ou identifiant"
-        />
+        <input v-model="search" type="search" placeholder="Nom, genre ou identifiant" />
       </label>
     </section>
 

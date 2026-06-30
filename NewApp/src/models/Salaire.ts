@@ -1,14 +1,12 @@
 export type Salaire = {
-  id?: number
+  id: number
   salarieId: number
   libelle: string
+  montant: number
   dateDebut: string
   dateFin: string
-  montant: number
-  commentaires: string
-  enregistrerPaiement: boolean
-  modeReglement: string
-  datePaiement: string | null
-  dateValeur: string | null
-  classementAuto: boolean
+  commentaires: string | null
+  estPaye: boolean
+  status: number | null
+  typePaiement: number | null
 }

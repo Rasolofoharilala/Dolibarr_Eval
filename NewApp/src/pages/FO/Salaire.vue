@@ -1,7 +1,18 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 
 import FoNavbar from '@/components/layout/FO-Navbar.vue'
+import { storeToRefs } from 'pinia'
+import { useSalarieStore } from '@/stores/salarieStore'
+
+import { createSalaire } from '@/services/salaireService'
+
+const salarieStore = useSalarieStore()
+const { salaries } = storeToRefs(salarieStore)
+
+onMounted(() => {
+  salarieStore.loadSalaries()
+})
 
 defineOptions({ name: 'FoSalairePage' })
 
@@ -23,7 +34,7 @@ function getLastDayOfMonth(date: Date) {
 
 const today = formatInputDate(new Date())
 
-const salarie = ref('superadmin')
+const salarie = ref('')
 const libelle = ref('Salaire')
 const dateDebut = ref(getFirstDayOfMonth(new Date()))
 const dateFin = ref(getLastDayOfMonth(new Date()))
@@ -48,7 +59,17 @@ function setDateValeurToToday() {
   dateValeur.value = today
 }
 
-function enregistrer() {
+async function enregistrer() {
+  if (!salarie.value) {
+    console.error('Veuillez sélectionner un salarié')
+    return
+  }
+
+  if (!montant.value) {
+    console.error('Veuillez saisir un montant')
+    return
+  }
+
   const salairePayload = {
     salarie: salarie.value,
     libelle: libelle.value,
@@ -56,14 +77,11 @@ function enregistrer() {
     dateFin: dateFin.value,
     montant: montant.value,
     commentaires: commentaires.value,
-    enregistrerPaiement: enregistrerPaiement.value,
-    modeReglement: modeReglement.value,
-    datePaiement: enregistrerPaiement.value ? datePaiement.value : null,
-    dateValeur: enregistrerPaiement.value ? dateValeur.value : null,
-    classementAuto: enregistrerPaiement.value ? classementAuto.value : false,
   }
 
-  console.log('Salaire à enregistrer :', salairePayload)
+  await createSalaire(salairePayload)
+
+  console.log('Salaire enregistré')
 }
 
 function enregistrerEtNouveau() {
@@ -101,10 +119,16 @@ function annuler() {
           </div>
 
           <div class="field-cell employee-field">
-            <span class="field-icon" aria-hidden="true">●</span>
-
             <select id="salarie" v-model="salarie" name="salarie">
-              <option value="superadmin">SuperAdmin</option>
+              <option value="">Sélectionner un salarié</option>
+
+              <option
+                v-for="salarieItem in salaries"
+                :key="salarieItem.id"
+                :value="String(salarieItem.id)"
+              >
+                {{ salarieItem.id }} - {{ salarieItem.nom }}
+              </option>
             </select>
           </div>
         </div>
@@ -141,13 +165,7 @@ function annuler() {
           </div>
 
           <div class="field-cell inline-field">
-            <input
-              id="date-fin"
-              v-model="dateFin"
-              name="date-fin"
-              class="date-input"
-              type="date"
-            />
+            <input id="date-fin" v-model="dateFin" name="date-fin" class="date-input" type="date" />
           </div>
         </div>
 
@@ -208,16 +226,12 @@ function annuler() {
           </div>
 
           <div class="field-cell payment-mode">
-            <span class="bank-icon" aria-hidden="true">▰</span>
-
             <select id="mode-reglement" v-model="modeReglement" name="mode-reglement">
               <option value=""></option>
               <option value="cash">Espèces</option>
               <option value="bank">Virement bancaire</option>
               <option value="cheque">Chèque</option>
             </select>
-
-            <span class="info-icon" aria-hidden="true">i</span>
           </div>
         </div>
 
@@ -256,9 +270,7 @@ function annuler() {
                 type="date"
               />
 
-              <a href="#" class="helper-link" @click.prevent="setDateValeurToToday">
-                Maintenant
-              </a>
+              <a href="#" class="helper-link" @click.prevent="setDateValeurToToday"> Maintenant </a>
             </div>
           </div>
         </template>
@@ -274,24 +286,20 @@ function annuler() {
           />
 
           <label for="classement-auto">
-            Classez automatiquement le salaire comme «payé» lorsque le paiement est entièrement effectué.
+            Classez automatiquement le salaire comme «payé» lorsque le paiement est entièrement
+            effectué.
           </label>
         </div>
 
         <div class="actions">
           <button type="submit">ENREGISTRER</button>
 
-          <button type="button" @click="enregistrerEtNouveau">
-            ENREGISTRER ET NOUVEAU
-          </button>
+          <button type="button" @click="enregistrerEtNouveau">ENREGISTRER ET NOUVEAU</button>
 
-          <button type="button" @click="annuler">
-            ANNULER
-          </button>
+          <button type="button" @click="annuler">ANNULER</button>
         </div>
       </div>
     </form>
-    
   </div>
 </template>
 
