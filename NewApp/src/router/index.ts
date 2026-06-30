@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 import FoAccueil from '@/pages/FO/FO-Accueil.vue'
 import ListeSalariee from '@/pages/FO/ListeSalariee.vue'
+import Salaire from '@/pages/FO/Salaire.vue'
 import LoginGeneral from '@/pages/LoginGeneral.vue'
 
 const router = createRouter({
@@ -25,6 +26,11 @@ const router = createRouter({
       path: '/fo/liste-salariee',
       name: 'fo-liste-salariee',
       component: ListeSalariee,
+    },
+    {
+      path: '/fo/salaire',
+      name: 'fo-salaire',
+      component: Salaire,
     },
     {
       path: '/login',
