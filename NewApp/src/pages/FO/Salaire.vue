@@ -23,14 +23,69 @@ function getLastDayOfMonth(date: Date) {
 
 const today = formatInputDate(new Date())
 
+const salarie = ref('superadmin')
+const libelle = ref('Salaire')
 const dateDebut = ref(getFirstDayOfMonth(new Date()))
 const dateFin = ref(getLastDayOfMonth(new Date()))
 const montant = ref('')
+const commentaires = ref('')
+
+const enregistrerPaiement = ref(false)
+const modeReglement = ref('')
 const datePaiement = ref(today)
 const dateValeur = ref(today)
+const classementAuto = ref(true)
 
 function setLastSalaryAmount() {
   montant.value = montant.value || '0.00'
+}
+
+function setDatePaiementToToday() {
+  datePaiement.value = today
+}
+
+function setDateValeurToToday() {
+  dateValeur.value = today
+}
+
+function enregistrer() {
+  const salairePayload = {
+    salarie: salarie.value,
+    libelle: libelle.value,
+    dateDebut: dateDebut.value,
+    dateFin: dateFin.value,
+    montant: montant.value,
+    commentaires: commentaires.value,
+    enregistrerPaiement: enregistrerPaiement.value,
+    modeReglement: modeReglement.value,
+    datePaiement: enregistrerPaiement.value ? datePaiement.value : null,
+    dateValeur: enregistrerPaiement.value ? dateValeur.value : null,
+    classementAuto: enregistrerPaiement.value ? classementAuto.value : false,
+  }
+
+  console.log('Salaire à enregistrer :', salairePayload)
+}
+
+function enregistrerEtNouveau() {
+  enregistrer()
+
+  montant.value = ''
+  commentaires.value = ''
+  enregistrerPaiement.value = false
+  modeReglement.value = ''
+  datePaiement.value = today
+  dateValeur.value = today
+  classementAuto.value = true
+}
+
+function annuler() {
+  montant.value = ''
+  commentaires.value = ''
+  enregistrerPaiement.value = false
+  modeReglement.value = ''
+  datePaiement.value = today
+  dateValeur.value = today
+  classementAuto.value = true
 }
 </script>
 
@@ -38,15 +93,17 @@ function setLastSalaryAmount() {
   <FoNavbar />
 
   <div class="salary-page">
-    <div class="salary-form">
+    <form class="salary-form" @submit.prevent="enregistrer">
       <div class="form-section">
         <div class="form-row">
           <div class="label-cell">
-            <label for="salarie">Salari&eacute;</label>
+            <label for="salarie">Salarié</label>
           </div>
+
           <div class="field-cell employee-field">
             <span class="field-icon" aria-hidden="true">●</span>
-            <select id="salarie" name="salarie">
+
+            <select id="salarie" v-model="salarie" name="salarie">
               <option value="superadmin">SuperAdmin</option>
             </select>
           </div>
@@ -54,19 +111,27 @@ function setLastSalaryAmount() {
 
         <div class="form-row">
           <div class="label-cell">
-            <label for="libelle">Libell&eacute;</label>
+            <label for="libelle">Libellé</label>
           </div>
+
           <div class="field-cell">
-            <input id="libelle" name="libelle" type="text" value="Salaire" />
+            <input id="libelle" v-model="libelle" name="libelle" type="text" />
           </div>
         </div>
 
         <div class="form-row">
           <div class="label-cell">
-            <label for="date-debut">Date de d&eacute;but</label>
+            <label for="date-debut">Date de début</label>
           </div>
+
           <div class="field-cell inline-field">
-            <input id="date-debut" v-model="dateDebut" name="date-debut" class="date-input" type="date" />
+            <input
+              id="date-debut"
+              v-model="dateDebut"
+              name="date-debut"
+              class="date-input"
+              type="date"
+            />
           </div>
         </div>
 
@@ -74,8 +139,15 @@ function setLastSalaryAmount() {
           <div class="label-cell">
             <label for="date-fin">Date de fin</label>
           </div>
+
           <div class="field-cell inline-field">
-            <input id="date-fin" v-model="dateFin" name="date-fin" class="date-input" type="date" />
+            <input
+              id="date-fin"
+              v-model="dateFin"
+              name="date-fin"
+              class="date-input"
+              type="date"
+            />
           </div>
         </div>
 
@@ -83,20 +155,31 @@ function setLastSalaryAmount() {
           <div class="label-cell">
             <label for="montant">Montant</label>
           </div>
+
           <div class="field-cell inline-field">
-            <input id="montant" v-model="montant" name="montant" class="amount-input" type="number" step="0.01" min="0" />
+            <input
+              id="montant"
+              v-model="montant"
+              name="montant"
+              class="amount-input"
+              type="number"
+              step="0.01"
+              min="0"
+            />
+
             <a href="#" class="helper-link" @click.prevent="setLastSalaryAmount">
-              D&eacute;finir sur le montant du dernier salaire
+              Définir sur le montant du dernier salaire
             </a>
           </div>
         </div>
 
         <div class="form-row comments-row">
           <div class="label-cell">
-            <label for="commentaires">Commentaires</label>
+            <label for="commentaires" class="normal-label">Commentaires</label>
           </div>
+
           <div class="field-cell">
-            <textarea id="commentaires" name="commentaires"></textarea>
+            <textarea id="commentaires" v-model="commentaires" name="commentaires"></textarea>
           </div>
         </div>
       </div>
@@ -104,66 +187,120 @@ function setLastSalaryAmount() {
       <div class="form-section payment-section">
         <div class="form-row">
           <div class="label-cell">
-            <label for="enregistrer-paiement" class="normal-label">Enregistrez &eacute;galement le paiement</label>
+            <label for="enregistrer-paiement" class="normal-label">
+              Enregistrez également le paiement
+            </label>
           </div>
+
           <div class="field-cell">
-            <input id="enregistrer-paiement" name="enregistrer-paiement" type="checkbox" checked />
+            <input
+              id="enregistrer-paiement"
+              v-model="enregistrerPaiement"
+              name="enregistrer-paiement"
+              type="checkbox"
+            />
           </div>
         </div>
 
         <div class="form-row">
           <div class="label-cell">
-            <label for="mode-reglement">Mode de r&egrave;glement</label>
+            <label for="mode-reglement">Mode de règlement</label>
           </div>
+
           <div class="field-cell payment-mode">
             <span class="bank-icon" aria-hidden="true">▰</span>
-            <select id="mode-reglement" name="mode-reglement">
+
+            <select id="mode-reglement" v-model="modeReglement" name="mode-reglement">
               <option value=""></option>
+              <option value="cash">Espèces</option>
+              <option value="bank">Virement bancaire</option>
+              <option value="cheque">Chèque</option>
             </select>
+
             <span class="info-icon" aria-hidden="true">i</span>
           </div>
         </div>
 
-        <div class="form-row">
-          <div class="label-cell">
-            <label for="date-paiement">Date paiement</label>
-          </div>
-          <div class="field-cell inline-field">
-            <input id="date-paiement" v-model="datePaiement" name="date-paiement" class="date-input" type="date" />
-          </div>
-        </div>
+        <template v-if="enregistrerPaiement">
+          <div class="form-row">
+            <div class="label-cell">
+              <label for="date-paiement">Date paiement</label>
+            </div>
 
-        <div class="form-row">
-          <div class="label-cell">
-            <label for="date-valeur" class="normal-label">Date valeur</label>
+            <div class="field-cell inline-field">
+              <input
+                id="date-paiement"
+                v-model="datePaiement"
+                name="date-paiement"
+                class="date-input"
+                type="date"
+              />
+
+              <a href="#" class="helper-link" @click.prevent="setDatePaiementToToday">
+                Maintenant
+              </a>
+            </div>
           </div>
-          <div class="field-cell inline-field">
-            <input id="date-valeur" v-model="dateValeur" name="date-valeur" class="date-input" type="date" />
+
+          <div class="form-row">
+            <div class="label-cell">
+              <label for="date-valeur" class="normal-label">Date valeur</label>
+            </div>
+
+            <div class="field-cell inline-field">
+              <input
+                id="date-valeur"
+                v-model="dateValeur"
+                name="date-valeur"
+                class="date-input"
+                type="date"
+              />
+
+              <a href="#" class="helper-link" @click.prevent="setDateValeurToToday">
+                Maintenant
+              </a>
+            </div>
           </div>
-        </div>
+        </template>
       </div>
 
       <div class="form-section footer-section">
-        <div class="auto-paid">
-          <input id="classement-auto" name="classement-auto" type="checkbox" checked />
+        <div v-if="enregistrerPaiement" class="auto-paid">
+          <input
+            id="classement-auto"
+            v-model="classementAuto"
+            name="classement-auto"
+            type="checkbox"
+          />
+
           <label for="classement-auto">
-            Classez automatiquement le salaire comme &laquo;pay&eacute;&raquo; lorsque le paiement est enti&egrave;rement effectu&eacute;.
+            Classez automatiquement le salaire comme «payé» lorsque le paiement est entièrement effectué.
           </label>
         </div>
 
         <div class="actions">
-          <button type="button">ENREGISTRER</button>
+          <button type="submit">ENREGISTRER</button>
+
+          <button type="button" @click="enregistrerEtNouveau">
+            ENREGISTRER ET NOUVEAU
+          </button>
+
+          <button type="button" @click="annuler">
+            ANNULER
+          </button>
         </div>
       </div>
-    </div>
+    </form>
 
     <div class="salary-list">
       <div>
         <h1>Liste des salaires</h1>
       </div>
+
       <div>
-        <p>Filtre multi critaire</p>
+        <p>Filtre multi critère</p>
       </div>
+
       <div>
         <p></p>
       </div>
@@ -250,6 +387,7 @@ textarea {
 input[type='checkbox'] {
   width: 18px;
   height: 18px;
+  padding: 0;
   accent-color: #1683f7;
 }
 
@@ -269,11 +407,6 @@ input[type='checkbox'] {
 .field-icon {
   color: #8c6838;
   font-size: 18px;
-}
-
-.calendar-icon {
-  color: #5f5b8d;
-  font-size: 13px;
 }
 
 .bank-icon {
@@ -306,7 +439,7 @@ input[type='checkbox'] {
 
 .footer-section {
   display: grid;
-  gap: 12px;
+  gap: 24px;
   justify-content: center;
   padding-top: 36px;
 }
@@ -322,6 +455,8 @@ input[type='checkbox'] {
 .actions {
   display: flex;
   justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
 }
 
 .actions button {
@@ -333,6 +468,11 @@ input[type='checkbox'] {
   color: #ffffff;
   font-size: 18px;
   font-weight: 700;
+  cursor: pointer;
+}
+
+.actions button:hover {
+  background: #6652a4;
 }
 
 .salary-list {
@@ -354,12 +494,24 @@ input[type='checkbox'] {
     width: 100%;
   }
 
+  .payment-mode select {
+    width: 100%;
+  }
+
   .footer-section {
     justify-content: stretch;
   }
 
   .auto-paid {
     align-items: start;
+  }
+
+  .actions {
+    justify-content: stretch;
+  }
+
+  .actions button {
+    width: 100%;
   }
 }
 </style>
