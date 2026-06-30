@@ -291,20 +291,7 @@ function annuler() {
         </div>
       </div>
     </form>
-
-    <div class="salary-list">
-      <div>
-        <h1>Liste des salaires</h1>
-      </div>
-
-      <div>
-        <p>Filtre multi critère</p>
-      </div>
-
-      <div>
-        <p></p>
-      </div>
-    </div>
+    
   </div>
 </template>
 
