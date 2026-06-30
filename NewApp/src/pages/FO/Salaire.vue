@@ -2,9 +2,35 @@
 <template>
     <div>
         <div>
-            <p>Formulaires: </p>
+            <label for="">Salarie: </label>
+            <select name="" id="">
+                <option value=""></option>
+            </select>
+        </div>        
+        <div>
+            <p>Libelle: </p>
+            <input type="text" name="" id="">            
         </div>
-        <input type="submit" value="Creer une salaire">
+        <div>
+            <p>Date: </p>
+            <div>
+                <p>Date de debut: </p>
+                <input type="date" name="" id="">                
+            </div>
+            <div>
+                <p>Date de fin: </p>
+                <input type="date" name="" id="">
+            </div>
+        </div>
+        <div>
+            <p>Montant: </p>
+            <input type="number" name="" id="" step="0.01" min="0" placeholder="Ex: 10.01, 98.32,...">
+        </div>
+        <div>
+            <p>Commentaires: </p>
+            <input type="text" name="" id="">            
+        </div>
+    
     </div>
     <div>
         <div>
