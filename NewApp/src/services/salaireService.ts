@@ -39,6 +39,10 @@ export async function getSalaires(): Promise<Salaire[]> {
   return salaires.map(mapDolibarrSalaireToSalaire)
 }
 
+export async function getSalaire(): Promise<Salaire[]> {
+  return getSalaires()
+}
+
 export async function createSalaire(
   payload: SalaireFormPayload
 ): Promise<void> {

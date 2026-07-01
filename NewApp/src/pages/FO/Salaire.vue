@@ -1,17 +1,22 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 import FoNavbar from '@/components/layout/FO-Navbar.vue'
 import { storeToRefs } from 'pinia'
 import { useSalarieStore } from '@/stores/salarieStore'
+import { useSalaireStore } from '@/stores/salaireStore'
 
 import { createSalaire } from '@/services/salaireService'
 
 const salarieStore = useSalarieStore()
 const { salaries } = storeToRefs(salarieStore)
 
+const salaireStore = useSalaireStore()
+const { salaires, loading: salairesLoading, error: salairesError } = storeToRefs(salaireStore)
+
 onMounted(() => {
   salarieStore.loadSalaries()
+  salaireStore.loadSalaires()
 })
 
 defineOptions({ name: 'FoSalairePage' })
@@ -47,6 +52,8 @@ const datePaiement = ref(today)
 const dateValeur = ref(today)
 const classementAuto = ref(true)
 
+const hasSalaires = computed(() => salaires.value.length > 0)
+
 function setLastSalaryAmount() {
   montant.value = montant.value || '0.00'
 }
@@ -78,8 +85,9 @@ async function enregistrer() {
     montant: montant.value,
     commentaires: commentaires.value,
   }
-
-  await createSalaire(salairePayload)
+  
+console.log("Info:", salairePayload)
+//   await createSalaire(salairePayload)
 
   console.log('Salaire enregistré')
 }
@@ -300,6 +308,44 @@ function annuler() {
         </div>
       </div>
     </form>
+
+    <section class="salary-list">
+      <div class="salary-list-header">
+        <h1>Liste des salaires</h1>
+      </div>
+
+      <p v-if="salairesLoading" class="state">Chargement des salaires...</p>
+      <p v-else-if="salairesError" class="state state-error">{{ salairesError }}</p>
+      <p v-else-if="!hasSalaires" class="state">Aucun salaire trouvé.</p>
+
+      <div v-else class="table-wrapper">
+        <table class="salary-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Libellé</th>
+              <th>Salarié</th>
+              <th>Montant</th>
+              <th>Date début</th>
+              <th>Date fin</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr v-for="salaire in salaires" :key="salaire.id">
+              <td>{{ salaire.id }}</td>
+              <td>{{ salaire.libelle }}</td>
+              <td>{{ salaire.salarieId }}</td>
+              <td>{{ salaire.montant }}</td>
+              <td>{{ salaire.dateDebut }}</td>
+              <td>{{ salaire.dateFin }}</td>
+              <td>{{ salaire.estPaye ? 'Payé' : 'En attente' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </div>
 </template>
 
@@ -307,6 +353,46 @@ function annuler() {
 .salary-page {
   color: #1f1f1f;
   font-family: Arial, Helvetica, sans-serif;
+}
+
+.state {
+  margin: 0;
+  color: #555555;
+}
+
+.state-error {
+  color: #b42318;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+.salary-list {
+  padding: 24px;
+}
+
+.salary-list-header h1 {
+  margin: 0 0 12px;
+  font-size: 24px;
+}
+
+.salary-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #ffffff;
+}
+
+.salary-table th,
+.salary-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #e5e5e5;
+  text-align: left;
+}
+
+.salary-table th {
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .salary-form {
