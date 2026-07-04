@@ -6,8 +6,9 @@
  * des types déjà normalisés (nombres castés, booléens, etc.).
  *
  * Le `User` est la source de vérité côté métier. Les pages consomment en
- * général un VIEWMODEL dérivé (voir plus bas) plutôt que le model complet :
- * un viewmodel est lié à une page (mais peut être réutilisé par d'autres).
+ * général un VIEWMODEL dérivé (src/view-models/) plutôt que le model complet :
+ * un viewmodel est lié à une page/à un jeu de colonnes (mais peut être
+ * réutilisé par d'autres).
  */
 export type User = {
   id: number
@@ -42,28 +43,4 @@ export type User = {
   dateFinEmbauche: string
 
   fkUser: number | null
-}
-
-/**
- * VIEWMODEL — page « Liste des salariés » (src/pages/FO/ListeSalariee.vue).
- *
- * Sous-ensemble affiché dans le tableau. Réutilisable par toute page qui a
- * besoin d'une ligne d'utilisateur compacte.
- */
-export type UserListItem = {
-  id: number
-  nom: string
-  genre: string
-  identifiant: string
-  heureTravailSemaine: number
-}
-
-/**
- * VIEWMODEL — option de sélecteur (dropdown), ex. page Salaire.
- *
- * Permet de choisir un utilisateur/salarié dans un `<select>`.
- */
-export type UserOption = {
-  id: number
-  libelle: string
 }

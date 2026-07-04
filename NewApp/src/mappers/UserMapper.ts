@@ -1,5 +1,8 @@
 import type { DolibarrUser } from '@/types/DolibarrUser'
-import type { User, UserListItem, UserOption } from '@/models/User'
+import type { User } from '@/models/User'
+import type { UserListItem } from '@/view-models/UserListItem'
+import type { UserListItemDetailed } from '@/view-models/UserListItemDetailed'
+import type { UserOption } from '@/view-models/UserOption'
 
 /**
  * Mapper des utilisateurs Dolibarr.
@@ -72,6 +75,19 @@ export function mapUserToListItem(user: User): UserListItem {
     genre: user.genre,
     identifiant: user.login,
     heureTravailSemaine: user.heureTravailSemaine,
+  }
+}
+
+/**
+ * Model métier → viewmodel de ligne DÉTAILLÉE (mêmes colonnes que
+ * `UserListItem`, plus email + poste). Nouveau besoin de colonnes = nouveau
+ * viewmodel + ce mapper dédié, sans toucher `mapUserToListItem`.
+ */
+export function mapUserToListItemDetailed(user: User): UserListItemDetailed {
+  return {
+    ...mapUserToListItem(user),
+    email: user.email,
+    poste: user.poste,
   }
 }
 

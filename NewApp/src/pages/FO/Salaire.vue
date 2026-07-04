@@ -3,18 +3,24 @@ import { computed, onMounted, ref } from 'vue'
 
 import FoNavbar from '@/components/layout/FO-Navbar.vue'
 import { storeToRefs } from 'pinia'
+import { useUserStore } from '@/stores/userStore'
 import { useUsers } from '@/composables/useUsers'
 import { useSalaireStore } from '@/stores/salaireStore'
 
 import { createSalaire } from '@/services/salaireService'
 
-const { options: salarieOptions, load: loadUsers } = useUsers()
+// Store users : chargement + liste des salariés.
+const userStore = useUserStore()
+const { users } = storeToRefs(userStore)
+
+// Composable : on lui passe les users pour dériver les options du sélecteur.
+const { options: salarieOptions } = useUsers(users)
 
 const salaireStore = useSalaireStore()
 const { salaires, loading: salairesLoading, error: salairesError } = storeToRefs(salaireStore)
 
 onMounted(() => {
-  loadUsers()
+  userStore.loadUsers()
   salaireStore.loadSalaires()
 })
 

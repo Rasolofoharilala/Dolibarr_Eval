@@ -1,21 +1,22 @@
-import { computed, ref } from 'vue'
-import { storeToRefs } from 'pinia'
+import { computed, ref, type Ref } from 'vue'
 
-import { useUserStore } from '@/stores/userStore'
+import type { User } from '@/models/User'
 import { mapUserToListItem, mapUserToOption } from '@/mappers/UserMapper'
 
 /**
- * Composable — logique métier utilisateurs / salariés.
+ * Composable PARAMÉTRÉ — logique métier utilisateurs / salariés.
  *
- * Lie le store (donnée `User[]`) à la présentation : recherche multi-critères,
- * dérivation des viewmodels (lignes de tableau, options de sélecteur) et
- * chargement. Une page appelle le store pour l'état brut à afficher ET ce
- * composable pour la logique.
+ * On lui DONNE les données (`users`) au lieu qu'il aille les chercher dans le
+ * store. Conséquences : il fonctionne avec n'importe quelle source (store,
+ * props, autre composable…) et se teste sans monter de store.
+ *
+ * Il ne gère QUE la logique (recherche, dérivation de viewmodels). Le
+ * chargement / loading / error restent la responsabilité du store, géré par
+ * la page.
+ *
+ * @param users Référence réactive vers la liste des `User` (ex: `storeToRefs`).
  */
-export function useUsers() {
-  const userStore = useUserStore()
-  const { users, loading, error } = storeToRefs(userStore)
-
+export function useUsers(users: Ref<User[]>) {
   const search = ref('')
 
   /** Viewmodels de ligne (page Liste). */
@@ -37,18 +38,10 @@ export function useUsers() {
   /** Viewmodels d'option (dropdown, page Salaire). */
   const options = computed(() => users.value.map(mapUserToOption))
 
-  function load() {
-    return userStore.loadUsers()
-  }
-
   return {
-    users,
-    loading,
-    error,
     search,
     listItems,
     filteredListItems,
     options,
-    load,
   }
 }

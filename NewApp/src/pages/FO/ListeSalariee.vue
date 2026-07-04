@@ -1,13 +1,20 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
+import { storeToRefs } from 'pinia'
 
 import FoNavbar from '@/components/layout/FO-Navbar.vue'
+import { useUserStore } from '@/stores/userStore'
 import { useUsers } from '@/composables/useUsers'
 
-const { filteredListItems, loading, error, search, load } = useUsers()
+// Store : chargement + état brut à afficher.
+const userStore = useUserStore()
+const { users, loading, error } = storeToRefs(userStore)
+
+// Composable : logique métier, on lui PASSE les users du store.
+const { filteredListItems, search } = useUsers(users)
 
 onMounted(() => {
-  load()
+  userStore.loadUsers()
 })
 </script>
 
