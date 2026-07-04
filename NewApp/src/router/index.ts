@@ -3,7 +3,10 @@ import { createRouter, createWebHistory } from 'vue-router'
 import FoAccueil from '@/pages/FO/FO-Accueil.vue'
 import ListeSalariee from '@/pages/FO/ListeSalariee.vue'
 import Salaire from '@/pages/FO/Salaire.vue'
+import BoAccueil from '@/pages/BO/BO-Accueil.vue'
 import LoginGeneral from '@/pages/LoginGeneral.vue'
+
+import { useAuthStore } from '@/stores/authStore'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -33,11 +36,35 @@ const router = createRouter({
       component: Salaire,
     },
     {
+      path: '/bo',
+      redirect: '/bo/accueil',
+    },
+    {
+      path: '/bo/accueil',
+      name: 'bo-accueil',
+      component: BoAccueil,
+      meta: { requiresBo: true },
+    },
+    {
       path: '/login',
       name: 'login',
       component: LoginGeneral,
     },
   ],
+})
+
+// Protection des pages back office : toute route marquée `requiresBo` exige
+// d'être authentifié au BO, sinon on redirige vers le login général.
+router.beforeEach((to) => {
+  if (to.meta.requiresBo) {
+    const authStore = useAuthStore()
+
+    if (!authStore.isBoAuthenticated) {
+      return { path: '/' }
+    }
+  }
+
+  return true
 })
 
 export default router
