@@ -1,28 +1,13 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { storeToRefs } from 'pinia'
+import { onMounted } from 'vue'
 
 import FoNavbar from '@/components/layout/FO-Navbar.vue'
-import { useSalarieStore } from '@/stores/salarieStore'
+import { useUsers } from '@/composables/useUsers'
 
-const salarieStore = useSalarieStore()
-const { salaries, loading, error } = storeToRefs(salarieStore)
-const search = ref('')
-
-const filteredSalaries = computed(() => {
-  const value = search.value.trim().toLowerCase()
-
-  if (!value) {
-    return salaries.value
-  }
-
-  return salaries.value.filter((salarie) => {
-    return [salarie.nom, salarie.genre, salarie.identifiant].join(' ').toLowerCase().includes(value)
-  })
-})
+const { filteredListItems, loading, error, search, load } = useUsers()
 
 onMounted(() => {
-  salarieStore.loadSalaries()
+  load()
 })
 </script>
 
@@ -43,7 +28,7 @@ onMounted(() => {
 
     <p v-if="loading" class="state">Chargement des salaries...</p>
     <p v-else-if="error" class="state state-error">{{ error }}</p>
-    <p v-else-if="filteredSalaries.length === 0" class="state">Aucun salarie trouve.</p>
+    <p v-else-if="filteredListItems.length === 0" class="state">Aucun salarie trouve.</p>
 
     <div v-else class="table-wrapper">
       <table>
@@ -56,11 +41,11 @@ onMounted(() => {
           </tr>
         </thead>
         <tbody>
-          <tr v-for="salarie in filteredSalaries" :key="salarie.identifiant || salarie.nom">
-            <td>{{ salarie.nom || '-' }}</td>
-            <td>{{ salarie.genre || '-' }}</td>
-            <td>{{ salarie.identifiant || '-' }}</td>
-            <td>{{ salarie.heureTravailSemaine }}</td>
+          <tr v-for="item in filteredListItems" :key="item.identifiant || item.nom">
+            <td>{{ item.nom || '-' }}</td>
+            <td>{{ item.genre || '-' }}</td>
+            <td>{{ item.identifiant || '-' }}</td>
+            <td>{{ item.heureTravailSemaine }}</td>
           </tr>
         </tbody>
       </table>

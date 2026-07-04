@@ -3,19 +3,18 @@ import { computed, onMounted, ref } from 'vue'
 
 import FoNavbar from '@/components/layout/FO-Navbar.vue'
 import { storeToRefs } from 'pinia'
-import { useSalarieStore } from '@/stores/salarieStore'
+import { useUsers } from '@/composables/useUsers'
 import { useSalaireStore } from '@/stores/salaireStore'
 
 import { createSalaire } from '@/services/salaireService'
 
-const salarieStore = useSalarieStore()
-const { salaries } = storeToRefs(salarieStore)
+const { options: salarieOptions, load: loadUsers } = useUsers()
 
 const salaireStore = useSalaireStore()
 const { salaires, loading: salairesLoading, error: salairesError } = storeToRefs(salaireStore)
 
 onMounted(() => {
-  salarieStore.loadSalaries()
+  loadUsers()
   salaireStore.loadSalaires()
 })
 
@@ -131,11 +130,11 @@ function annuler() {
               <option value="">Sélectionner un salarié</option>
 
               <option
-                v-for="salarieItem in salaries"
-                :key="salarieItem.id"
-                :value="String(salarieItem.id)"
+                v-for="option in salarieOptions"
+                :key="option.id"
+                :value="String(option.id)"
               >
-                {{ salarieItem.id }} - {{ salarieItem.nom }}
+                {{ option.libelle }}
               </option>
             </select>
           </div>
