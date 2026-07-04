@@ -33,6 +33,14 @@ const navItems: NavItem[] = [
     label: 'Salaire par genre',
     path: '/bo/salaire-genre',
   },
+  {
+    label: 'Salaire par mois',
+    path: '/bo/salaire-mois',
+  },
+  {
+    label: 'Salaire mois + genre',
+    path: '/bo/salaire-mois-genre',
+  },
 ]
 
 const router = useRouter()

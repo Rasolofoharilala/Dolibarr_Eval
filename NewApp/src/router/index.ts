@@ -5,6 +5,8 @@ import ListeSalariee from '@/pages/FO/ListeSalariee.vue'
 import Salaire from '@/pages/FO/Salaire.vue'
 import BoAccueil from '@/pages/BO/BO-Accueil.vue'
 import SalaireGenre from '@/pages/BO/SalaireGenre.vue'
+import SalaireMois from '@/pages/BO/SalaireMois.vue'
+import SalaireMoisGenre from '@/pages/BO/SalaireMoisGenre.vue'
 import LoginGeneral from '@/pages/LoginGeneral.vue'
 
 import { useAuthStore } from '@/stores/authStore'
@@ -50,6 +52,18 @@ const router = createRouter({
       path: '/bo/salaire-genre',
       name: 'bo-salaire-genre',
       component: SalaireGenre,
+      meta: { requiresBo: true },
+    },
+    {
+      path: '/bo/salaire-mois',
+      name: 'bo-salaire-mois',
+      component: SalaireMois,
+      meta: { requiresBo: true },
+    },
+    {
+      path: '/bo/salaire-mois-genre',
+      name: 'bo-salaire-mois-genre',
+      component: SalaireMoisGenre,
       meta: { requiresBo: true },
     },
     {
