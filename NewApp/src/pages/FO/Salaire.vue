@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 
 import FoNavbar from '@/components/layout/FO-Navbar.vue'
 import { storeToRefs } from 'pinia'
 import { useUserStore } from '@/stores/userStore'
 import { useUsers } from '@/composables/useUsers'
 import { useSalaireStore } from '@/stores/salaireStore'
+import { useSalaires } from '@/composables/useSalaires'
 
-import { createSalaire } from '@/services/salaireService'
+import type { SalaireFormPayload } from '@/view-models/SalaireFormPayload'
 
 // Store users : chargement + liste des salariés.
 const userStore = useUserStore()
@@ -16,8 +17,13 @@ const { users } = storeToRefs(userStore)
 // Composable : on lui passe les users pour dériver les options du sélecteur.
 const { options: salarieOptions } = useUsers(users)
 
+// Store salaires : chargement + état brut à afficher.
 const salaireStore = useSalaireStore()
 const { salaires, loading: salairesLoading, error: salairesError } = storeToRefs(salaireStore)
+
+// Composable : logique métier salaires. On passe aussi les users (déjà chargés)
+// pour joindre le nom du salarié à chaque ligne (colonne venant du fk_user).
+const { listItemsWithSalarie: salaireItems, hasSalaires } = useSalaires(salaires, users)
 
 onMounted(() => {
   userStore.loadUsers()
@@ -57,8 +63,6 @@ const datePaiement = ref(today)
 const dateValeur = ref(today)
 const classementAuto = ref(true)
 
-const hasSalaires = computed(() => salaires.value.length > 0)
-
 function setLastSalaryAmount() {
   montant.value = montant.value || '0.00'
 }
@@ -71,18 +75,18 @@ function setDateValeurToToday() {
   dateValeur.value = today
 }
 
-async function enregistrer() {
+async function enregistrer(): Promise<boolean> {
   if (!salarie.value) {
     console.error('Veuillez sélectionner un salarié')
-    return
+    return false
   }
 
   if (!montant.value) {
     console.error('Veuillez saisir un montant')
-    return
+    return false
   }
 
-  const salairePayload = {
+  const salairePayload: SalaireFormPayload = {
     salarie: salarie.value,
     libelle: libelle.value,
     dateDebut: dateDebut.value,
@@ -90,15 +94,17 @@ async function enregistrer() {
     montant: montant.value,
     commentaires: commentaires.value,
   }
-  
-console.log("Info:", salairePayload)
-//   await createSalaire(salairePayload)
 
-  console.log('Salaire enregistré')
+  // La logique de POST (+ rechargement) vit dans le store.
+  return salaireStore.createSalaire(salairePayload)
 }
 
-function enregistrerEtNouveau() {
-  enregistrer()
+async function enregistrerEtNouveau() {
+  const ok = await enregistrer()
+
+  if (!ok) {
+    return
+  }
 
   montant.value = ''
   commentaires.value = ''
@@ -338,10 +344,10 @@ function annuler() {
           </thead>
 
           <tbody>
-            <tr v-for="salaire in salaires" :key="salaire.id">
+            <tr v-for="salaire in salaireItems" :key="salaire.id">
               <td>{{ salaire.id }}</td>
               <td>{{ salaire.libelle }}</td>
-              <td>{{ salaire.salarieId }}</td>
+              <td>{{ salaire.salarieNom || salaire.salarieId }}</td>
               <td>{{ salaire.montant }}</td>
               <td>{{ salaire.dateDebut }}</td>
               <td>{{ salaire.dateFin }}</td>

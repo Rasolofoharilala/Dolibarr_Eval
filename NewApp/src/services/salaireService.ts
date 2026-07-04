@@ -1,18 +1,27 @@
 import {
   mapDolibarrSalaireToSalaire,
   mapSalaireFormToDolibarrPayload,
-  type DolibarrSalaireResponse,
-  type SalaireFormPayload,
 } from '@/mappers/SalaireMapper'
 
+import type { DolibarrSalaire } from '@/types/DolibarrSalaire'
 import type { Salaire } from '@/models/Salaire'
+import type { SalaireFormPayload } from '@/view-models/SalaireFormPayload'
+
+/**
+ * Service salaires (Dolibarr `/salaries`).
+ *
+ * `fetchDolibarrSalaires` = fetch GÉNÉRAL qui récupère la donnée BRUTE.
+ * Le getter `getSalaires` applique le mapper et renvoie des `Salaire` (model) ;
+ * c'est lui qui est appelé par le store. `createSalaire` gère la création.
+ */
 
 const API_URL = import.meta.env.VITE_DOLIBARR_API_URL
 const API_KEY = import.meta.env.VITE_DOLIBARR_API_KEY
 
 const SALAIRE_ENDPOINT = '/salaries'
 
-export async function getSalaires(): Promise<Salaire[]> {
+/** Fetch général : renvoie la donnée brute Dolibarr, sans transformation. */
+async function fetchDolibarrSalaires(): Promise<DolibarrSalaire[]> {
   if (!API_URL || !API_KEY) {
     throw new Error('Configuration API Dolibarr manquante')
   }
@@ -34,18 +43,17 @@ export async function getSalaires(): Promise<Salaire[]> {
 
   const data = await response.json()
 
-  const salaires: DolibarrSalaireResponse[] = Array.isArray(data) ? data : [data]
+  return Array.isArray(data) ? data : [data]
+}
 
+/** Getter : tous les salaires, mappés vers le model `Salaire`. */
+export async function getSalaires(): Promise<Salaire[]> {
+  const salaires = await fetchDolibarrSalaires()
   return salaires.map(mapDolibarrSalaireToSalaire)
 }
 
-export async function getSalaire(): Promise<Salaire[]> {
-  return getSalaires()
-}
-
-export async function createSalaire(
-  payload: SalaireFormPayload
-): Promise<void> {
+/** Crée un salaire à partir du viewmodel de formulaire. */
+export async function createSalaire(payload: SalaireFormPayload): Promise<void> {
   if (!API_URL || !API_KEY) {
     throw new Error('Configuration API Dolibarr manquante')
   }
