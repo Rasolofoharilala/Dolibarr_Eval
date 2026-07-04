@@ -41,6 +41,10 @@ const navItems: NavItem[] = [
     label: 'Salaire mois + genre',
     path: '/bo/salaire-mois-genre',
   },
+  {
+    label: 'Jours fériés',
+    path: '/bo/jours-feries',
+  },
 ]
 
 const router = useRouter()
