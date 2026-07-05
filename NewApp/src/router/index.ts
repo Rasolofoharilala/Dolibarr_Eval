@@ -11,6 +11,7 @@ import JoursFeries from '@/pages/BO/JoursFeries.vue'
 import Reinitialisation from '@/pages/BO/Reinitialisation.vue'
 import LoginGeneral from '@/pages/LoginGeneral.vue'
 import SalaireMultipleSalaire from '@/pages/FO/SalaireMultipleSalaire.vue'
+import Payement from '@/pages/FO/Payement.vue'
 
 import { useAuthStore } from '@/stores/authStore'
 
@@ -45,6 +46,11 @@ const router = createRouter({
       path: '/fo/salaire-multiple-salaire',
       name: 'salaire-multiple-salaire',
       component: SalaireMultipleSalaire,
+    },
+    {
+      path: '/fo/payement',
+      name: 'fo-payement',
+      component: Payement,
     },
     {
       path: '/bo',

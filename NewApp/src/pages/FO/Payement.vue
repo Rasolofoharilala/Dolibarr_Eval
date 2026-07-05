@@ -1,0 +1,324 @@
+<script setup lang="ts">
+import { onMounted, reactive } from 'vue'
+import { storeToRefs } from 'pinia'
+
+import FoNavbar from '@/components/layout/FO-Navbar.vue'
+import { useUserStore } from '@/stores/userStore'
+import { useSalaireStore } from '@/stores/salaireStore'
+import { useSalaires } from '@/composables/useSalaires'
+import { usePaymentStore } from '@/stores/paymentStore'
+import { usePayments } from '@/composables/usePayments'
+import type { PaymentFormPayload } from '@/view-models/PaymentFormPayload'
+
+defineOptions({ name: 'FoPayementPage' })
+
+// Types de paiement Dolibarr disponibles (table c_paiement).
+const TYPES_PAIEMENT = [
+  { id: '2', libelle: 'Virement' },
+  { id: '4', libelle: 'Espèces' },
+  { id: '6', libelle: 'Carte bancaire' },
+  { id: '7', libelle: 'Chèque' },
+]
+
+// Users : pour joindre le nom du salarié à chaque ligne de salaire.
+const userStore = useUserStore()
+const { users } = storeToRefs(userStore)
+
+// Salaires : liste affichée (comme /fo/salaire, sans le formulaire).
+const salaireStore = useSalaireStore()
+const { salaires, loading: salairesLoading, error: salairesError } = storeToRefs(salaireStore)
+const { listItemsWithSalarie: salaireItems, hasSalaires } = useSalaires(salaires, users)
+
+// Paiements : chargés une seule fois, regroupés par salaire en mémoire.
+const paymentStore = usePaymentStore()
+const { payments, loading: paymentsLoading, saving } = storeToRefs(paymentStore)
+const { listItemsByIdSalary, sumPayementDejaPayer, resteAPayerSalaire } = usePayments(payments)
+
+onMounted(() => {
+  userStore.loadUsers()
+  salaireStore.loadSalaires()
+  paymentStore.loadPayments()
+})
+
+function formatMontant(valeur: number): string {
+  return valeur.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}
+
+// ── Formulaire « Ajouter un paiement », un état par salaire ──────────────────
+type PaymentFormState = { typePaiement: string; datePaiement: string; montant: string }
+
+const aujourdhui = new Date().toISOString().slice(0, 10)
+
+// État de saisie indexé par salaireId (créé à la demande).
+const forms = reactive<Record<number, PaymentFormState>>({})
+
+function getForm(salaireId: number): PaymentFormState {
+  if (!forms[salaireId]) {
+    forms[salaireId] = { typePaiement: '4', datePaiement: aujourdhui, montant: '' }
+  }
+  return forms[salaireId]
+}
+
+async function ajouterPaiement(salaireId: number) {
+  const form = getForm(salaireId)
+
+  if (!form.montant || Number(form.montant) <= 0) {
+    return
+  }
+
+  const payload: PaymentFormPayload = {
+    salaireId,
+    typePaiement: form.typePaiement,
+    datePaiement: form.datePaiement,
+    montant: form.montant,
+  }
+
+  const ok = await paymentStore.createPayment(payload)
+  if (ok) {
+    // Réinitialise le montant, garde le type et la date pour un saisie rapide.
+    form.montant = ''
+  }
+}
+</script>
+
+<template>
+  <FoNavbar />
+
+  <div class="payment-page">
+    <section class="salary-list">
+      <h1>Paiements des salaires</h1>
+
+      <p v-if="salairesLoading || paymentsLoading" class="state">Chargement…</p>
+      <p v-else-if="salairesError" class="state state-error">{{ salairesError }}</p>
+      <p v-else-if="!hasSalaires" class="state">Aucun salaire trouvé.</p>
+
+      <div v-else class="salary-cards">
+        <article v-for="salaire in salaireItems" :key="salaire.id" class="salary-card">
+          <header class="salary-card-header">
+            <h2>#{{ salaire.id }} — {{ salaire.libelle }}</h2>
+            <span class="salary-meta">
+              {{ salaire.salarieNom || salaire.salarieId }} · Montant :
+              {{ formatMontant(salaire.montant) }}
+            </span>
+          </header>
+
+          <div class="table-wrapper">
+            <table class="payment-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Date de paiement</th>
+                  <th>Méthode de paiement</th>
+                  <th>Montant</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr
+                  v-for="paiement in listItemsByIdSalary(salaire.id)"
+                  :key="paiement.id"
+                >
+                  <td>{{ paiement.id }}</td>
+                  <td>{{ paiement.datePaiement || '—' }}</td>
+                  <td>{{ paiement.methodePaiement || '—' }}</td>
+                  <td>{{ formatMontant(paiement.montant) }}</td>
+                </tr>
+
+                <tr v-if="listItemsByIdSalary(salaire.id).length === 0">
+                  <td colspan="4" class="empty-row">Aucun paiement.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <footer class="salary-card-footer">
+            <span class="total total-paid">
+              Déjà réglé : {{ formatMontant(sumPayementDejaPayer(salaire.id)) }}
+            </span>
+            <span class="total total-remaining">
+              Reste à payer : {{ formatMontant(resteAPayerSalaire(salaire.id, salaire.montant)) }}
+            </span>
+          </footer>
+
+          <form class="payment-form" @submit.prevent="ajouterPaiement(salaire.id)">
+            <select v-model="getForm(salaire.id).typePaiement" aria-label="Type de paiement">
+              <option v-for="type in TYPES_PAIEMENT" :key="type.id" :value="type.id">
+                {{ type.libelle }}
+              </option>
+            </select>
+
+            <input
+              v-model="getForm(salaire.id).datePaiement"
+              type="date"
+              aria-label="Date de paiement"
+            />
+
+            <input
+              v-model="getForm(salaire.id).montant"
+              type="number"
+              step="0.01"
+              min="0"
+              placeholder="Montant"
+              aria-label="Montant"
+            />
+
+            <button type="submit" :disabled="saving">
+              {{ saving ? 'Ajout…' : 'Ajouter un paiement' }}
+            </button>
+          </form>
+        </article>
+      </div>
+    </section>
+  </div>
+</template>
+
+<style scoped>
+.payment-page {
+  color: #1f1f1f;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.salary-list {
+  padding: 24px;
+}
+
+.salary-list h1 {
+  margin: 0 0 16px;
+  font-size: 24px;
+}
+
+.state {
+  margin: 0;
+  color: #555555;
+}
+
+.state-error {
+  color: #b42318;
+}
+
+.salary-cards {
+  display: grid;
+  gap: 20px;
+}
+
+.salary-card {
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  background: #ffffff;
+  overflow: hidden;
+}
+
+.salary-card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #eeeeee;
+  background: #fafafa;
+}
+
+.salary-card-header h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.salary-meta {
+  color: #666666;
+  font-size: 14px;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+.payment-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.payment-table th,
+.payment-table td {
+  padding: 8px 16px;
+  border-bottom: 1px solid #f0f0f0;
+  text-align: left;
+}
+
+.payment-table th {
+  font-size: 13px;
+  font-weight: 600;
+  color: #444444;
+}
+
+.empty-row {
+  color: #999999;
+  font-style: italic;
+}
+
+.salary-card-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  justify-content: flex-end;
+  padding: 12px 16px;
+  background: #fafafa;
+  border-top: 1px solid #eeeeee;
+}
+
+.total {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.total-paid {
+  color: #166534;
+}
+
+.total-remaining {
+  color: #b45309;
+}
+
+.payment-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid #eeeeee;
+}
+
+.payment-form select,
+.payment-form input {
+  height: 34px;
+  padding: 4px 8px;
+  border: 1px solid #d7d7d7;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.payment-form input[type='number'] {
+  width: 120px;
+}
+
+.payment-form button {
+  height: 34px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 6px;
+  background: #7560b3;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.payment-form button:hover:not(:disabled) {
+  background: #6652a4;
+}
+
+.payment-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+</style>
