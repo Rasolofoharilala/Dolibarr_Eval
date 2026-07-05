@@ -15,14 +15,10 @@ const salaireStore = useSalaireStore()
 const { salaires } = storeToRefs(salaireStore)
 
 // Composable : logique métier « par mois ».
-const {
-  mois,
-  salairesDuMois,
-  cartes,
-  rows,
-  totalAvecGRH,
-  totalSansGRH,
-} = useSalaireMois(users, salaires)
+const { mois, salairesDuMois, cartes, rows, totalAvecGRH, totalSansGRH } = useSalaireMois(
+  users,
+  salaires,
+)
 
 onMounted(() => {
   userStore.loadUsers()

@@ -13,13 +13,7 @@ const { users } = storeToRefs(userStore)
 const salaireStore = useSalaireStore()
 const { salaires } = storeToRefs(salaireStore)
 
-const {
-  mois,
-  gender,
-  rows,
-  totalAvecGRH,
-  totalSansGRH,
-} = useSalaireMoisGenre(users, salaires)
+const { mois, gender, rows, totalAvecGRH, totalSansGRH } = useSalaireMoisGenre(users, salaires)
 
 onMounted(() => {
   userStore.loadUsers()

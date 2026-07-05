@@ -85,7 +85,7 @@ export function mapSalaireToListItem(salaire: Salaire): SalaireListItem {
  */
 export function mapSalaireToListItemWithSalarie(
   salaire: Salaire,
-  nomsParSalarieId: Map<number, string>
+  nomsParSalarieId: Map<number, string>,
 ): SalaireListItemWithSalarie {
   return {
     ...mapSalaireToListItem(salaire),
@@ -95,7 +95,7 @@ export function mapSalaireToListItemWithSalarie(
 
 /** Viewmodel de formulaire → payload Dolibarr POST /salaries. */
 export function mapSalaireFormToDolibarrPayload(
-  payload: SalaireFormPayload
+  payload: SalaireFormPayload,
 ): CreateDolibarrSalairePayload {
   return {
     fk_user: payload.salarie,

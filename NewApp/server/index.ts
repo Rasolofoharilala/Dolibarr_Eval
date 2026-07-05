@@ -12,6 +12,7 @@ import {
   createJourFerie,
   updateJourFerie,
   deleteJourFerie,
+  resetDatabase,
   type JourFerieInput,
 } from '../src/db/gateway'
 
@@ -74,6 +75,16 @@ const server = createServer(async (req, res) => {
   }
 
   try {
+    // POST /reinitialisation → vide toutes les tables gérées par l'app.
+    if (segments[0] === 'reinitialisation') {
+      if (method !== 'POST') {
+        sendJson(res, 405, { error: 'Méthode non autorisée' })
+        return
+      }
+      sendJson(res, 200, resetDatabase())
+      return
+    }
+
     if (segments[0] !== 'jours-feries') {
       sendJson(res, 404, { error: 'Route inconnue' })
       return

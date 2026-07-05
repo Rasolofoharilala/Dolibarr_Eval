@@ -61,7 +61,7 @@ export function useSalaireMois(users: Ref<User[]>, salaires: Ref<Salaire[]>) {
         salaires: sal.map(mapSalaireToListItem),
         total: sumSalaire(sal),
       }
-    })
+    }),
   )
 
   /** Lignes du tableau des totaux (un user concerné = une ligne). */
@@ -72,15 +72,15 @@ export function useSalaireMois(users: Ref<User[]>, salaires: Ref<Salaire[]>) {
       prenom: user.prenom,
       salaireGRH: user.salaire,
       salaireTotal: sumSalaire(getSalaireUserByMonth(salairesDuMois.value, user.id)),
-    }))
+    })),
   )
 
   const totalSalaireGRH = computed(() =>
-    rows.value.reduce((total, row) => total + row.salaireGRH, 0)
+    rows.value.reduce((total, row) => total + row.salaireGRH, 0),
   )
 
   const totalSalaireAmount = computed(() =>
-    rows.value.reduce((total, row) => total + row.salaireTotal, 0)
+    rows.value.reduce((total, row) => total + row.salaireTotal, 0),
   )
 
   /** Total AVEC GRH = somme GRH + somme des montants du mois. */

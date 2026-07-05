@@ -31,7 +31,7 @@ export function useUsers(users: Ref<User[]>) {
     }
 
     return listItems.value.filter((item) =>
-      [item.nom, item.genre, item.identifiant].join(' ').toLowerCase().includes(value)
+      [item.nom, item.genre, item.identifiant].join(' ').toLowerCase().includes(value),
     )
   })
 

@@ -45,6 +45,10 @@ const navItems: NavItem[] = [
     label: 'Jours fériés',
     path: '/bo/jours-feries',
   },
+  {
+    label: 'Réinitialisation',
+    path: '/bo/reinitialisation',
+  },
 ]
 
 const router = useRouter()

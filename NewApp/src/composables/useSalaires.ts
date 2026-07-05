@@ -2,10 +2,7 @@ import { computed, ref, type Ref } from 'vue'
 
 import type { Salaire } from '@/models/Salaire'
 import type { User } from '@/models/User'
-import {
-  mapSalaireToListItem,
-  mapSalaireToListItemWithSalarie,
-} from '@/mappers/SalaireMapper'
+import { mapSalaireToListItem, mapSalaireToListItemWithSalarie } from '@/mappers/SalaireMapper'
 
 /**
  * Composable PARAMÉTRÉ — logique métier salaires.
@@ -42,8 +39,8 @@ export function useSalaires(salaires: Ref<Salaire[]>, users?: Ref<User[]>) {
   /** Viewmodels de ligne enrichis du nom du salarié (jointure FK). */
   const listItemsWithSalarie = computed(() =>
     salaires.value.map((salaire) =>
-      mapSalaireToListItemWithSalarie(salaire, nomsParSalarieId.value)
-    )
+      mapSalaireToListItemWithSalarie(salaire, nomsParSalarieId.value),
+    ),
   )
 
   /** Y a-t-il au moins un salaire ? */

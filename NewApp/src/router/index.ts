@@ -8,7 +8,9 @@ import SalaireGenre from '@/pages/BO/SalaireGenre.vue'
 import SalaireMois from '@/pages/BO/SalaireMois.vue'
 import SalaireMoisGenre from '@/pages/BO/SalaireMoisGenre.vue'
 import JoursFeries from '@/pages/BO/JoursFeries.vue'
+import Reinitialisation from '@/pages/BO/Reinitialisation.vue'
 import LoginGeneral from '@/pages/LoginGeneral.vue'
+import SalaireMultipleSalaire from '@/pages/FO/SalaireMultipleSalaire.vue'
 
 import { useAuthStore } from '@/stores/authStore'
 
@@ -38,6 +40,11 @@ const router = createRouter({
       path: '/fo/salaire',
       name: 'fo-salaire',
       component: Salaire,
+    },
+    {
+      path: '/fo/salaire-multiple-salaire',
+      name: 'salaire-multiple-salaire',
+      component: SalaireMultipleSalaire,
     },
     {
       path: '/bo',
@@ -71,6 +78,12 @@ const router = createRouter({
       path: '/bo/jours-feries',
       name: 'bo-jours-feries',
       component: JoursFeries,
+      meta: { requiresBo: true },
+    },
+    {
+      path: '/bo/reinitialisation',
+      name: 'bo-reinitialisation',
+      component: Reinitialisation,
       meta: { requiresBo: true },
     },
     {

@@ -95,6 +95,8 @@ async function enregistrer(): Promise<boolean> {
     commentaires: commentaires.value,
   }
 
+  console.log('Salaire payload: ', salairePayload)
+
   // La logique de POST (+ rechargement) vit dans le store.
   return salaireStore.createSalaire(salairePayload)
 }
@@ -141,11 +143,7 @@ function annuler() {
             <select id="salarie" v-model="salarie" name="salarie">
               <option value="">Sélectionner un salarié</option>
 
-              <option
-                v-for="option in salarieOptions"
-                :key="option.id"
-                :value="String(option.id)"
-              >
+              <option v-for="option in salarieOptions" :key="option.id" :value="String(option.id)">
                 {{ option.libelle }}
               </option>
             </select>

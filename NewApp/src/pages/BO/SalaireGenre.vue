@@ -15,12 +15,7 @@ const salaireStore = useSalaireStore()
 const { salaires } = storeToRefs(salaireStore)
 
 // Composable : toute la logique métier (filtres, sommes, totaux par genre).
-const {
-  gender,
-  rows,
-  totalAvecGRH,
-  totalSansGRH,
-} = useSalaireGenre(users, salaires)
+const { gender, rows, totalAvecGRH, totalSansGRH } = useSalaireGenre(users, salaires)
 
 onMounted(() => {
   userStore.loadUsers()

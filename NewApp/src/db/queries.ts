@@ -27,3 +27,14 @@ export const DELETE_JOUR_FERIE = `
   DELETE FROM jours_feries
   WHERE id = ?
 `
+
+// Réinitialisation — vide entièrement les tables gérées par l'application.
+// La structure est conservée ; seules les lignes sont supprimées.
+export const DELETE_ALL_JOURS_FERIES = `DELETE FROM jours_feries`
+
+// Remet les compteurs AUTOINCREMENT à zéro pour ces tables (les prochains
+// enregistrements repartiront de l'id 1).
+export const RESET_SEQUENCES = `
+  DELETE FROM sqlite_sequence
+  WHERE name = 'jours_feries'
+`

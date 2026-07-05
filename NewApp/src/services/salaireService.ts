@@ -34,7 +34,7 @@ async function fetchDolibarrSalaires(): Promise<DolibarrSalaire[]> {
         Accept: 'application/json',
         DOLAPIKEY: API_KEY,
       },
-    }
+    },
   )
 
   if (!response.ok) {

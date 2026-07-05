@@ -29,7 +29,7 @@ async function fetchDolibarrUsers(): Promise<DolibarrUser[]> {
         Accept: 'application/json',
         DOLAPIKEY: API_KEY,
       },
-    }
+    },
   )
 
   if (!response.ok) {

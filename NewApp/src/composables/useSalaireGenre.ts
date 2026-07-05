@@ -33,17 +33,17 @@ export function useSalaireGenre(users: Ref<User[]>, salaires: Ref<Salaire[]>) {
       prenom: user.prenom,
       salaireGRH: user.salaire,
       salaireAmountTotal: sumSalaire(salairesByUser(salaires.value, user.id)),
-    }))
+    })),
   )
 
   /** Somme des salaires GRH (colonne /users `salary`) sur les lignes affichées. */
   const totalSalaireGRH = computed(() =>
-    rows.value.reduce((total, row) => total + row.salaireGRH, 0)
+    rows.value.reduce((total, row) => total + row.salaireGRH, 0),
   )
 
   /** Somme des montants totaux (/salaries `amount`) sur les lignes affichées. */
   const totalSalaireAmount = computed(() =>
-    rows.value.reduce((total, row) => total + row.salaireAmountTotal, 0)
+    rows.value.reduce((total, row) => total + row.salaireAmountTotal, 0),
   )
 
   /** Total AVEC salaire GRH = somme GRH + somme amount total. */

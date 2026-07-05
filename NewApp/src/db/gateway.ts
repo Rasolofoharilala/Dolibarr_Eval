@@ -6,6 +6,8 @@ import {
   SELECT_JOUR_FERIE_BY_ID,
   UPDATE_JOUR_FERIE,
   DELETE_JOUR_FERIE,
+  DELETE_ALL_JOURS_FERIES,
+  RESET_SEQUENCES,
 } from './queries'
 
 // Forme d'une ligne telle que stockée / renvoyée par SQLite.
@@ -47,7 +49,7 @@ export function updateJourFerie(id: number, input: JourFerieInput): JourFerieRow
     input.dateDebut,
     input.dateFin,
     input.remunere ? 1 : 0,
-    id
+    id,
   )
 
   return getJourFerieById(id)
@@ -56,4 +58,23 @@ export function updateJourFerie(id: number, input: JourFerieInput): JourFerieRow
 export function deleteJourFerie(id: number): boolean {
   const result = db.prepare(DELETE_JOUR_FERIE).run(id)
   return result.changes > 0
+}
+
+// Nombre de lignes supprimées par table lors d'une réinitialisation.
+export type ResetResult = {
+  joursFeries: number
+}
+
+// Vide toutes les tables gérées par l'application (structure conservée) et
+// remet les compteurs AUTOINCREMENT à zéro. L'ensemble s'exécute dans une
+// transaction : soit tout est vidé, soit rien (aucun état intermédiaire).
+export function resetDatabase(): ResetResult {
+  const run = db.transaction((): ResetResult => {
+    const joursFeries = db.prepare(DELETE_ALL_JOURS_FERIES).run().changes
+    db.prepare(RESET_SEQUENCES).run()
+
+    return { joursFeries }
+  })
+
+  return run()
 }

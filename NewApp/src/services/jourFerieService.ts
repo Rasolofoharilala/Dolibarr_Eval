@@ -1,7 +1,4 @@
-import {
-  mapApiJourFerieToJourFerie,
-  mapJourFerieFormToPayload,
-} from '@/mappers/JourFerieMapper'
+import { mapApiJourFerieToJourFerie, mapJourFerieFormToPayload } from '@/mappers/JourFerieMapper'
 import type { ApiJourFerie } from '@/types/ApiJourFerie'
 import type { JourFerie, JourFerieForm } from '@/models/JourFerie'
 
