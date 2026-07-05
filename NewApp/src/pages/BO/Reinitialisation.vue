@@ -13,14 +13,8 @@ const loading = ref(false)
 const error = ref<string | null>(null)
 const message = ref<string | null>(null)
 
-async function reinitialiserLocale() {
-  const confirme = window.confirm(
-    'Réinitialiser la base locale ? Toutes les données locales (jours fériés) seront définitivement supprimées.',
-  )
-  if (!confirme) {
-    return
-  }
-
+// Cœur de la réinitialisation locale (sans confirmation), réutilisable.
+async function runReinitialiserLocale() {
   loading.value = true
   error.value = null
   message.value = null
@@ -35,6 +29,16 @@ async function reinitialiserLocale() {
   }
 }
 
+async function reinitialiserLocale() {
+  const confirme = window.confirm(
+    'Réinitialiser la base locale ? Toutes les données locales (jours fériés) seront définitivement supprimées.',
+  )
+  if (!confirme) {
+    return
+  }
+  await runReinitialiserLocale()
+}
+
 // ── Réinitialisation de la base DOLIBARR ─────────────────────────────────────
 // L'orchestration (GET ids → boucle DELETE) vit dans le store.
 const dolibarrStore = useReinitialisationDolibarrStore()
@@ -47,6 +51,15 @@ const {
 
 const dolibarrMessage = ref<string | null>(null)
 
+// Cœur de la réinitialisation Dolibarr (sans confirmation), réutilisable.
+async function runReinitialiserDolibarr() {
+  dolibarrMessage.value = null
+  const ok = await dolibarrStore.reinitialiser()
+  if (ok) {
+    dolibarrMessage.value = `Base Dolibarr réinitialisée : ${dolibarrTotal.value} élément(s) supprimé(s).`
+  }
+}
+
 async function reinitialiserDolibarr() {
   const confirme = window.confirm(
     'Réinitialiser la base Dolibarr ? Les paiements de salaire, salaires et utilisateurs (hors compte courant et comptes admin) seront définitivement supprimés. Action irréversible.',
@@ -54,12 +67,19 @@ async function reinitialiserDolibarr() {
   if (!confirme) {
     return
   }
+  await runReinitialiserDolibarr()
+}
 
-  dolibarrMessage.value = null
-  const ok = await dolibarrStore.reinitialiser()
-  if (ok) {
-    dolibarrMessage.value = `Base Dolibarr réinitialisée : ${dolibarrTotal.value} élément(s) supprimé(s).`
+// ── Réinitialisation TOTALE (locale + Dolibarr) ──────────────────────────────
+async function reinitialiserTout() {
+  const confirme = window.confirm(
+    'Tout réinitialiser (base locale ET base Dolibarr) ? Action irréversible.',
+  )
+  if (!confirme) {
+    return
   }
+  await runReinitialiserLocale()
+  await runReinitialiserDolibarr()
 }
 </script>
 
@@ -68,6 +88,23 @@ async function reinitialiserDolibarr() {
 
   <main class="page">
     <h1>Réinitialisation</h1>
+
+    <!-- Tout réinitialiser (local + Dolibarr) -->
+    <section class="reset-section">
+      <h2>Tout réinitialiser</h2>
+      <p class="warning">
+        Réinitialise en une seule action la base locale ET la base Dolibarr. Action irréversible.
+      </p>
+
+      <button
+        type="button"
+        class="reset-btn"
+        :disabled="loading || dolibarrRunning"
+        @click="reinitialiserTout"
+      >
+        {{ loading || dolibarrRunning ? 'Réinitialisation…' : 'Tout réinitialiser' }}
+      </button>
+    </section>
 
     <!-- Base locale (SQLite) -->
     <section class="reset-section">
