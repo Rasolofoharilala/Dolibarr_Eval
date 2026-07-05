@@ -12,6 +12,8 @@ import Reinitialisation from '@/pages/BO/Reinitialisation.vue'
 import LoginGeneral from '@/pages/LoginGeneral.vue'
 import SalaireMultipleSalaire from '@/pages/FO/SalaireMultipleSalaire.vue'
 import Payement from '@/pages/FO/Payement.vue'
+import SalariesDetail from '@/pages/FO/SalariesDetail.vue'
+import SalarieDetail from '@/pages/FO/SalarieDetail.vue'
 
 import { useAuthStore } from '@/stores/authStore'
 
@@ -51,6 +53,16 @@ const router = createRouter({
       path: '/fo/payement',
       name: 'fo-payement',
       component: Payement,
+    },
+    {
+      path: '/fo/salaries',
+      name: 'fo-salaries',
+      component: SalariesDetail,
+    },
+    {
+      path: '/fo/salarie/:id',
+      name: 'fo-salarie-detail',
+      component: SalarieDetail,
     },
     {
       path: '/bo',

@@ -41,6 +41,10 @@ const navItems: NavItem[] = [
     label: 'Paiements',
     path: '/fo/payement',
   },
+  {
+    label: 'Détails salariés',
+    path: '/fo/salaries',
+  },
 ]
 </script>
 

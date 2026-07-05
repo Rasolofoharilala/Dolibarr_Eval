@@ -5,7 +5,17 @@
       "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\(len\\(d if isinstance\\(d,list\\) else [d]\\)\\)\")",
       "Bash(cat src/models/Salaire.ts)",
       "Bash(cat src/mappers/SalaireMapper.ts)",
-      "Bash(timeout 120 npx vite build)"
+      "Bash(timeout 120 npx vite build)",
+      "Bash(cat src/pages/FO/ListeSalariee.vue)",
+      "Bash(cat src/composables/useUsers.ts)",
+      "Bash(cat src/models/User.ts)",
+      "Bash(python3 -c ' *)",
+      "Bash(echo \"Vite lancé \\(PID $!\\)\")",
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}\\\\n\" http://localhost:5173)",
+      "Bash(curl -s http://localhost:5173/fo/salaries)",
+      "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}\\\\n\" \"http://localhost:5173/fo/salarie/1\")",
+      "Bash(pkill -f \"vite\")",
+      "Bash(curl -s -o /dev/null -w \"port 5173: HTTP %{http_code}\\\\n\" http://localhost:5173)"
     ]
   }
 }

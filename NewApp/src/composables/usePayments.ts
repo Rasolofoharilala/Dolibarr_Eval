@@ -39,6 +39,20 @@ export function usePayments(payments: Ref<Payment[]>) {
     return montantSalaire - sumPayementDejaPayer(idSalaire)
   }
 
+  /**
+   * Le salaire est-il entièrement payé ?
+   *
+   * Confronte le déjà-réglé et le reste-à-payer au montant du salaire : renvoie
+   * `true` dès que le reste à payer atteint (ou dépasse) 0, c.-à-d. que le
+   * déjà-réglé couvre le montant. Une petite tolérance évite les faux négatifs
+   * dus aux arrondis flottants (ex: 999.9999998 vs 1000).
+   */
+  function verifEstPayer(idSalaire: number, montantSalaire: number): boolean {
+    const reste = resteAPayerSalaire(idSalaire, montantSalaire)
+    const EPSILON = 0.001
+    return reste <= EPSILON
+  }
+
   /** Viewmodels de ligne (sous-tableau des paiements d'un salaire). */
   function listItemsByIdSalary(idSalaire: number): PaymentListItem[] {
     return getPaymentsByIdSalary(idSalaire).map(mapPaymentToListItem)
@@ -48,6 +62,7 @@ export function usePayments(payments: Ref<Payment[]>) {
     getPaymentsByIdSalary,
     sumPayementDejaPayer,
     resteAPayerSalaire,
+    verifEstPayer,
     listItemsByIdSalary,
   }
 }

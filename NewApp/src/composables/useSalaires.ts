@@ -57,11 +57,17 @@ export function useSalaires(salaires: Ref<Salaire[]>, users?: Ref<User[]>) {
     return listItems.value.filter((item) => item.libelle.toLowerCase().includes(value))
   })
 
+  /** Salaires (models) d'un salarié donné, via `fk_user` → `salarieId`. */
+  function salairesBySalarie(salarieId: number): Salaire[] {
+    return salaires.value.filter((salaire) => salaire.salarieId === salarieId)
+  }
+
   return {
     search,
     listItems,
     listItemsWithSalarie,
     filteredListItems,
     hasSalaires,
+    salairesBySalarie,
   }
 }

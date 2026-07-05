@@ -32,7 +32,8 @@ const { listItemsWithSalarie: salaireItems, hasSalaires } = useSalaires(salaires
 // Paiements : chargés une seule fois, regroupés par salaire en mémoire.
 const paymentStore = usePaymentStore()
 const { payments, loading: paymentsLoading, saving } = storeToRefs(paymentStore)
-const { listItemsByIdSalary, sumPayementDejaPayer, resteAPayerSalaire } = usePayments(payments)
+const { listItemsByIdSalary, sumPayementDejaPayer, resteAPayerSalaire, verifEstPayer } =
+  usePayments(payments)
 
 onMounted(() => {
   userStore.loadUsers()
@@ -140,7 +141,11 @@ async function ajouterPaiement(salaireId: number) {
             </span>
           </footer>
 
-          <form class="payment-form" @submit.prevent="ajouterPaiement(salaire.id)">
+          <p v-if="verifEstPayer(salaire.id, salaire.montant)" class="paid-badge">
+            ✔ Salaire entièrement payé
+          </p>
+
+          <form v-else class="payment-form" @submit.prevent="ajouterPaiement(salaire.id)">
             <select v-model="getForm(salaire.id).typePaiement" aria-label="Type de paiement">
               <option v-for="type in TYPES_PAIEMENT" :key="type.id" :value="type.id">
                 {{ type.libelle }}
@@ -277,6 +282,15 @@ async function ajouterPaiement(salaireId: number) {
 
 .total-remaining {
   color: #b45309;
+}
+
+.paid-badge {
+  margin: 0;
+  padding: 12px 16px;
+  border-top: 1px solid #eeeeee;
+  color: #166534;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .payment-form {
