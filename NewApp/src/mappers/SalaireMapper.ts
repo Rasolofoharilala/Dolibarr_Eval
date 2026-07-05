@@ -19,7 +19,10 @@ type CreateDolibarrSalairePayload = {
   amount: string
   datesp: number
   dateep: number
-  note_private: string
+  // NB : à la CRÉATION, Salary::create ne persiste que le champ `note` (nom de
+  // la colonne) — un note_private envoyé ici serait ignoré. À la lecture, l'API
+  // renvoie cette colonne sous le nom note_private.
+  note: string
   paye: string
 }
 
@@ -103,7 +106,7 @@ export function mapSalaireFormToDolibarrPayload(
     amount: payload.montant,
     datesp: dateInputToTimestamp(payload.dateDebut),
     dateep: dateInputToTimestamp(payload.dateFin),
-    note_private: payload.commentaires,
+    note: payload.commentaires,
     paye: '0',
   }
 }

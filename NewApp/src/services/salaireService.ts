@@ -53,7 +53,7 @@ export async function getSalaires(): Promise<Salaire[]> {
 }
 
 /** Crée un salaire à partir du viewmodel de formulaire. */
-export async function createSalaire(payload: SalaireFormPayload): Promise<void> {
+export async function createSalaire(payload: SalaireFormPayload): Promise<number> {
   if (!API_URL || !API_KEY) {
     throw new Error('Configuration API Dolibarr manquante')
   }
@@ -74,4 +74,7 @@ export async function createSalaire(payload: SalaireFormPayload): Promise<void> 
     const errorText = await response.text()
     throw new Error(`Erreur API Dolibarr : ${response.status} - ${errorText}`)
   }
+
+  // Dolibarr renvoie l'id du salaire créé (utile pour y rattacher des paiements).
+  return Number(await response.json())
 }

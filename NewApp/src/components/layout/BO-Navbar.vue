@@ -49,6 +49,10 @@ const navItems: NavItem[] = [
     label: 'Réinitialisation',
     path: '/bo/reinitialisation',
   },
+  {
+    label: 'Import',
+    path: '/bo/import',
+  },
 ]
 
 const router = useRouter()

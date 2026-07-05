@@ -9,6 +9,7 @@ import SalaireMois from '@/pages/BO/SalaireMois.vue'
 import SalaireMoisGenre from '@/pages/BO/SalaireMoisGenre.vue'
 import JoursFeries from '@/pages/BO/JoursFeries.vue'
 import Reinitialisation from '@/pages/BO/Reinitialisation.vue'
+import Import from '@/pages/BO/Import.vue'
 import LoginGeneral from '@/pages/LoginGeneral.vue'
 import SalaireMultipleSalaire from '@/pages/FO/SalaireMultipleSalaire.vue'
 import Payement from '@/pages/FO/Payement.vue'
@@ -102,6 +103,12 @@ const router = createRouter({
       path: '/bo/reinitialisation',
       name: 'bo-reinitialisation',
       component: Reinitialisation,
+      meta: { requiresBo: true },
+    },
+    {
+      path: '/bo/import',
+      name: 'bo-import',
+      component: Import,
       meta: { requiresBo: true },
     },
     {
