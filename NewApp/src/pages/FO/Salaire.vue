@@ -7,6 +7,7 @@ import { useUserStore } from '@/stores/userStore'
 import { useUsers } from '@/composables/useUsers'
 import { useSalaireStore } from '@/stores/salaireStore'
 import { useSalaires } from '@/composables/useSalaires'
+import { refLisibleDansListe } from '@/utils/ref'
 
 import type { SalaireFormPayload } from '@/view-models/SalaireFormPayload'
 
@@ -406,7 +407,7 @@ function annuler() {
 
           <tbody>
             <tr v-for="salaire in salairesFiltres" :key="salaire.id">
-              <td>{{ salaire.id }}</td>
+              <td>{{ refLisibleDansListe(salaire.id, salaires) }}</td>
               <td>{{ salaire.libelle }}</td>
               <td>{{ salaire.salarieNom || salaire.salarieId }}</td>
               <td>{{ salaire.montant }}</td>

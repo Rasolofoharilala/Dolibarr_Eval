@@ -25,7 +25,13 @@
       "Bash(curl -s -o /dev/null -w \"HTTP %{http_code}\\\\n\" http://localhost:3013/import/images/99)",
       "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); d=d if isinstance\\(d,list\\) else [d]; print\\('salaires:', [s['id'] for s in d]\\)\")",
       "Bash(curl -s -o /dev/null -w \"GET /jours-feries → HTTP %{http_code}\\\\n\" http://localhost:3001/jours-feries)",
-      "Bash(wait)"
+      "Bash(wait)",
+      "Bash(grep -rn \"remunere\" src/db/ server/)",
+      "Bash(echo \"---exit:$?---\")",
+      "Bash(echo \"---db/server clean, exit:$?---\")",
+      "Bash(echo \"exit:$?\")",
+      "Bash(echo \"exit-grep:$?\")",
+      "Bash(node -e \"const D=require\\('better-sqlite3'\\);const db=new D\\('./database/database.sqlite'\\);console.log\\(db.prepare\\(\\\\\"PRAGMA table_info\\(jours_feries\\)\\\\\"\\).all\\(\\).map\\(c=>c.name\\).join\\(', '\\)\\);db.close\\(\\)\")"
     ]
   }
 }

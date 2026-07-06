@@ -1,15 +1,13 @@
 /**
  * Model métier d'un jour férié.
  *
- * Version propre du type brut `ApiJourFerie` : noms camelCase et `remunere`
- * exprimé en booléen (l'API stocke 0/1).
+ * Version propre du type brut `ApiJourFerie` : noms camelCase.
  */
 export type JourFerie = {
   id: number
   libelle: string
   dateDebut: string
   dateFin: string
-  remunere: boolean
   dateCreation: string
 }
 
@@ -23,5 +21,4 @@ export type JourFerieForm = {
   libelle: string
   dateDebut: string
   dateFin: string
-  remunere: boolean
 }

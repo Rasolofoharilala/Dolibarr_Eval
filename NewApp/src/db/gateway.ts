@@ -16,7 +16,6 @@ export type JourFerieRow = {
   libelle: string
   date_debut: string
   date_fin: string
-  remunere: number
   date_creation: string
 }
 
@@ -24,7 +23,6 @@ export type JourFerieInput = {
   libelle: string
   dateDebut: string
   dateFin: string
-  remunere: number
 }
 
 export function getAllJoursFeries(): JourFerieRow[] {
@@ -38,19 +36,13 @@ export function getJourFerieById(id: number): JourFerieRow | undefined {
 export function createJourFerie(input: JourFerieInput): JourFerieRow {
   const result = db
     .prepare(INSERT_JOUR_FERIE)
-    .run(input.libelle, input.dateDebut, input.dateFin, input.remunere ? 1 : 0)
+    .run(input.libelle, input.dateDebut, input.dateFin)
 
   return getJourFerieById(Number(result.lastInsertRowid))!
 }
 
 export function updateJourFerie(id: number, input: JourFerieInput): JourFerieRow | undefined {
-  db.prepare(UPDATE_JOUR_FERIE).run(
-    input.libelle,
-    input.dateDebut,
-    input.dateFin,
-    input.remunere ? 1 : 0,
-    id,
-  )
+  db.prepare(UPDATE_JOUR_FERIE).run(input.libelle, input.dateDebut, input.dateFin, id)
 
   return getJourFerieById(id)
 }

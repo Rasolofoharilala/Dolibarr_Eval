@@ -6,6 +6,7 @@ import BoNavbar from '@/components/layout/BO-Navbar.vue'
 import { useUserStore } from '@/stores/userStore'
 import { useSalaireStore } from '@/stores/salaireStore'
 import { useSalaireMois } from '@/composables/useSalaireMois'
+import { refLisibleDansListe } from '@/utils/ref'
 
 // Stores : données brutes (chargement).
 const userStore = useUserStore()
@@ -69,7 +70,7 @@ defineOptions({ name: 'BoSalaireMoisPage' })
             </thead>
             <tbody>
               <tr v-for="salaire in salairesDuMois" :key="salaire.id">
-                <td>{{ salaire.id }}</td>
+                <td>{{ refLisibleDansListe(salaire.id, salaires) }}</td>
                 <td>{{ salaire.libelle }}</td>
                 <td>{{ salaire.salarieId }}</td>
                 <td>{{ salaire.montant }}</td>

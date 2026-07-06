@@ -15,7 +15,6 @@ export function useJourFerieForm() {
   const libelle = ref('')
   const dateDebut = ref('')
   const dateFin = ref('')
-  const remunere = ref(false)
 
   /** Est-on en train de modifier un jour férié existant ? */
   const isEditing = computed(() => editingId.value !== null)
@@ -26,7 +25,6 @@ export function useJourFerieForm() {
     libelle.value = ''
     dateDebut.value = ''
     dateFin.value = ''
-    remunere.value = false
   }
 
   /** Remplit le formulaire depuis un jour férié existant (mode édition). */
@@ -35,7 +33,6 @@ export function useJourFerieForm() {
     libelle.value = jour.libelle
     dateDebut.value = jour.dateDebut
     dateFin.value = jour.dateFin
-    remunere.value = jour.remunere
   }
 
   /** Construit le viewmodel de formulaire à partir des champs. */
@@ -44,7 +41,6 @@ export function useJourFerieForm() {
       libelle: libelle.value.trim(),
       dateDebut: dateDebut.value,
       dateFin: dateFin.value,
-      remunere: remunere.value,
     }
   }
 
@@ -58,7 +54,6 @@ export function useJourFerieForm() {
     libelle,
     dateDebut,
     dateFin,
-    remunere,
     isEditing,
     reset,
     fillFrom,

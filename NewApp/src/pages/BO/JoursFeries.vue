@@ -5,6 +5,7 @@ import { storeToRefs } from 'pinia'
 import BoNavbar from '@/components/layout/BO-Navbar.vue'
 import { useJourFerieStore } from '@/stores/jourFerieStore'
 import { useJourFerieForm } from '@/composables/useJourFerieForm'
+import { refLisibleDansListe } from '@/utils/ref'
 import type { JourFerie } from '@/models/JourFerie'
 
 const store = useJourFerieStore()
@@ -76,11 +77,6 @@ async function supprimer(jour: JourFerie) {
           <input v-model="form.dateFin.value" type="date" />
         </label>
 
-        <label class="field field-inline">
-          <input v-model="form.remunere.value" type="checkbox" />
-          <span>Rémunéré</span>
-        </label>
-
         <div class="actions">
           <button type="submit" :disabled="saving">
             {{ form.isEditing.value ? 'Modifier' : 'Créer' }}
@@ -101,18 +97,16 @@ async function supprimer(jour: JourFerie) {
             <th>Libellé</th>
             <th>Date début</th>
             <th>Date fin</th>
-            <th>Rémunéré</th>
             <th>Date création</th>
             <th>Actions</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="jour in joursFeries" :key="jour.id">
-            <td>{{ jour.id }}</td>
+            <td>{{ refLisibleDansListe(jour.id, joursFeries) }}</td>
             <td>{{ jour.libelle }}</td>
             <td>{{ jour.dateDebut }}</td>
             <td>{{ jour.dateFin }}</td>
-            <td>{{ jour.remunere ? 'Oui' : 'Non' }}</td>
             <td>{{ jour.dateCreation }}</td>
             <td class="row-actions">
               <button type="button" @click="modifier(jour)">Modifier</button>
@@ -120,7 +114,7 @@ async function supprimer(jour: JourFerie) {
             </td>
           </tr>
           <tr v-if="joursFeries.length === 0">
-            <td colspan="7" class="empty">Aucun jour férié.</td>
+            <td colspan="6" class="empty">Aucun jour férié.</td>
           </tr>
         </tbody>
       </table>
@@ -180,13 +174,6 @@ async function supprimer(jour: JourFerie) {
   font-size: 14px;
 }
 
-.field-inline {
-  grid-auto-flow: column;
-  justify-content: start;
-  align-items: center;
-  gap: 8px;
-}
-
 .field input[type='text'],
 .field input[type='date'] {
   width: 100%;
@@ -195,11 +182,6 @@ async function supprimer(jour: JourFerie) {
   border-radius: 6px;
   color: #333333;
   font-size: 14px;
-}
-
-.field input[type='checkbox'] {
-  width: 18px;
-  height: 18px;
 }
 
 .actions {

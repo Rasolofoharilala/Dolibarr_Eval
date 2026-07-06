@@ -10,6 +10,5 @@ export type ApiJourFerie = {
   libelle: string
   date_debut: string
   date_fin: string
-  remunere: number
   date_creation: string
 }

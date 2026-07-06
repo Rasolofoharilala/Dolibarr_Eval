@@ -9,6 +9,7 @@ import { useSalaireStore } from '@/stores/salaireStore'
 import { useSalaires } from '@/composables/useSalaires'
 import { usePaymentStore } from '@/stores/paymentStore'
 import { usePayments } from '@/composables/usePayments'
+import { refLisibleDansListe } from '@/utils/ref'
 
 defineOptions({ name: 'FoSalarieDetailPage' })
 
@@ -32,6 +33,19 @@ const { payments, loading: paymentsLoading } = storeToRefs(paymentStore)
 const { listItemsByIdSalary, sumPayementDejaPayer, resteAPayerSalaire } = usePayments(payments)
 
 const loading = computed(() => usersLoading.value || salairesLoading.value || paymentsLoading.value)
+
+/** Total des salaires du salarié (son salaire depuis toujours). */
+const totalSalaires = computed(() =>
+  salairesSalarie.value.reduce((total, salaire) => total + salaire.montant, 0),
+)
+
+/** Total déjà payé (somme des paiements de tous ses salaires, depuis toujours). */
+const totalDejaPaye = computed(() =>
+  salairesSalarie.value.reduce(
+    (total, salaire) => total + sumPayementDejaPayer(salaire.id),
+    0,
+  ),
+)
 
 /** Reste à payer TOTAL du salarié = somme des restes de chacun de ses salaires. */
 const resteAPayerTotal = computed(() =>
@@ -77,10 +91,20 @@ function formatMontant(valeur: number): string {
         </dl>
       </section>
 
-      <!-- Reste à payer global -->
+      <!-- Totaux globaux du salarié (depuis toujours) -->
       <section class="card total-card">
-        <span class="total-label">Reste à payer (total)</span>
-        <span class="total-value">{{ formatMontant(resteAPayerTotal) }}</span>
+        <div class="total-row">
+          <span class="total-label">Total salaires</span>
+          <span class="total-value">{{ formatMontant(totalSalaires) }}</span>
+        </div>
+        <div class="total-row">
+          <span class="total-label">Total déjà payé</span>
+          <span class="total-value">{{ formatMontant(totalDejaPaye) }}</span>
+        </div>
+        <div class="total-row">
+          <span class="total-label">Reste à payer (total)</span>
+          <span class="total-value">{{ formatMontant(resteAPayerTotal) }}</span>
+        </div>
       </section>
 
       <!-- Historique salaires + paiements -->
@@ -91,7 +115,7 @@ function formatMontant(valeur: number): string {
 
         <article v-for="salaire in salairesSalarie" :key="salaire.id" class="salary-block">
           <header class="salary-block-header">
-            <h3>#{{ salaire.id }} — {{ salaire.libelle }}</h3>
+            <h3>#{{ refLisibleDansListe(salaire.id, salaires) }} — {{ salaire.libelle }}</h3>
             <span class="salary-meta">
               {{ salaire.dateDebut }} → {{ salaire.dateFin }} · Montant :
               {{ formatMontant(salaire.montant) }}
@@ -110,7 +134,7 @@ function formatMontant(valeur: number): string {
               </thead>
               <tbody>
                 <tr v-for="paiement in listItemsByIdSalary(salaire.id)" :key="paiement.id">
-                  <td>{{ paiement.id }}</td>
+                  <td>{{ refLisibleDansListe(paiement.id, listItemsByIdSalary(salaire.id)) }}</td>
                   <td>{{ paiement.datePaiement || '—' }}</td>
                   <td>{{ paiement.methodePaiement || '—' }}</td>
                   <td>{{ formatMontant(paiement.montant) }}</td>
@@ -197,10 +221,17 @@ function formatMontant(valeur: number): string {
 
 .total-card {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  gap: 8px;
   background: #fff7ed;
   border-color: #fed7aa;
+}
+
+.total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .total-label {

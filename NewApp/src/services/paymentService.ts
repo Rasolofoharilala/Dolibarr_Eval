@@ -89,3 +89,28 @@ export async function createPayment(form: PaymentFormPayload): Promise<number> {
 
   return Number(await response.json())
 }
+
+/**
+ * Supprime (annule) un paiement de salaire.
+ *
+ * L'API Dolibarr expose `DELETE /salaries/{id}/payments` où `{id}` est l'id du
+ * PAIEMENT (et non du salaire) : le back-end fait `PaymentSalary->fetch($id)`.
+ */
+export async function deletePayment(paymentId: number): Promise<void> {
+  if (!API_URL || !API_KEY) {
+    throw new Error('Configuration API Dolibarr manquante')
+  }
+
+  const response = await fetch(`${API_URL}${SALARIES_ENDPOINT}/${paymentId}/payments`, {
+    method: 'DELETE',
+    headers: {
+      Accept: 'application/json',
+      DOLAPIKEY: API_KEY,
+    },
+  })
+
+  if (!response.ok) {
+    const errorText = await response.text()
+    throw new Error(`Erreur API Dolibarr : ${response.status} - ${errorText}`)
+  }
+}

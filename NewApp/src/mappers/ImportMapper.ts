@@ -1,3 +1,4 @@
+import { parseCsv } from '@/utils/csv'
 import type { RawEmploye, RawSalaire } from '@/types/ImportRaw'
 import type { EmployeImport, PaiementImport, SalaireImport } from '@/models/Import'
 
@@ -6,69 +7,14 @@ import type { EmployeImport, PaiementImport, SalaireImport } from '@/models/Impo
  *
  * Chaîne complète : texte brut → lignes brutes (Raw*) → models propres.
  *
+ * Le découpage CSV générique (texte → objets ligne) est délégué à
+ * `@/utils/csv` (`parseCsv`) ; ce fichier ne fait plus que le mapping métier.
+ *
  * NB : malgré le nom « TSV » des fonctions (nom du cahier des charges), les
  * fichiers réels sont des CSV séparés par des VIRGULES avec champs entre
  * guillemets (ex: "677,56" pour un montant à virgule décimale française, ou le
- * champ paiement qui contient lui-même des virgules). Le parseur gère donc les
- * guillemets CSV standard ("" = guillemet échappé).
+ * champ paiement qui contient lui-même des virgules).
  */
-
-/** Découpe une ligne CSV en cellules (gère guillemets et virgules internes). */
-function parseCsvLine(line: string): string[] {
-  const cells: string[] = []
-  let current = ''
-  let inQuotes = false
-
-  for (let i = 0; i < line.length; i++) {
-    const char = line[i]
-
-    if (inQuotes) {
-      if (char === '"') {
-        if (line[i + 1] === '"') {
-          current += '"' // guillemet échappé ("")
-          i++
-        } else {
-          inQuotes = false
-        }
-      } else {
-        current += char
-      }
-    } else if (char === '"') {
-      inQuotes = true
-    } else if (char === ',') {
-      cells.push(current)
-      current = ''
-    } else {
-      current += char
-    }
-  }
-
-  cells.push(current)
-  return cells.map((cell) => cell.trim())
-}
-
-/** Texte CSV → objets ligne (clés = en-têtes de la première ligne). */
-function parseCsv(text: string): Record<string, string>[] {
-  const lines = text
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter((line) => line.length > 0)
-
-  if (lines.length < 2) {
-    return []
-  }
-
-  const headers = parseCsvLine(lines[0])
-
-  return lines.slice(1).map((line) => {
-    const cells = parseCsvLine(line)
-    const row: Record<string, string> = {}
-    headers.forEach((header, i) => {
-      row[header] = cells[i] ?? ''
-    })
-    return row
-  })
-}
 
 /**
  * Date française → ISO (AAAA-MM-JJ).

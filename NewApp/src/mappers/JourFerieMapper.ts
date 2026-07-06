@@ -6,7 +6,6 @@ export type ApiJourFeriePayload = {
   libelle: string
   dateDebut: string
   dateFin: string
-  remunere: number
 }
 
 /** Donnée brute API → model métier. */
@@ -16,7 +15,6 @@ export function mapApiJourFerieToJourFerie(raw: ApiJourFerie): JourFerie {
     libelle: raw.libelle,
     dateDebut: raw.date_debut,
     dateFin: raw.date_fin,
-    remunere: Number(raw.remunere) === 1,
     dateCreation: raw.date_creation,
   }
 }
@@ -27,6 +25,5 @@ export function mapJourFerieFormToPayload(form: JourFerieForm): ApiJourFeriePayl
     libelle: form.libelle,
     dateDebut: form.dateDebut,
     dateFin: form.dateFin,
-    remunere: form.remunere ? 1 : 0,
   }
 }

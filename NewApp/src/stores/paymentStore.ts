@@ -1,7 +1,11 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
-import { getPayments, createPayment as createPaymentApi } from '@/services/paymentService'
+import {
+  getPayments,
+  createPayment as createPaymentApi,
+  deletePayment as deletePaymentApi,
+} from '@/services/paymentService'
 import type { Payment } from '@/models/Payment'
 import type { PaymentFormPayload } from '@/view-models/PaymentFormPayload'
 
@@ -56,6 +60,29 @@ export const usePaymentStore = defineStore('payment', () => {
     }
   }
 
+  /**
+   * Supprime (annule) un paiement puis recharge la liste.
+   *
+   * Renvoie `true` en cas de succès. Réutilise `saving` comme drapeau
+   * d'opération en cours (les boutons se désactivent pendant l'appel).
+   */
+  async function deletePayment(paymentId: number): Promise<boolean> {
+    saving.value = true
+    error.value = null
+
+    try {
+      await deletePaymentApi(paymentId)
+      await loadPayments()
+      return true
+    } catch (err) {
+      error.value = err instanceof Error ? err.message : 'Impossible d’annuler le paiement'
+      console.error(err)
+      return false
+    } finally {
+      saving.value = false
+    }
+  }
+
   return {
     payments,
     loading,
@@ -63,5 +90,6 @@ export const usePaymentStore = defineStore('payment', () => {
     saving,
     loadPayments,
     createPayment,
+    deletePayment,
   }
 })

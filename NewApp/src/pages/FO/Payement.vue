@@ -10,6 +10,7 @@ import { usePaymentStore } from '@/stores/paymentStore'
 import { usePayments } from '@/composables/usePayments'
 import type { StatutPaiement } from '@/composables/usePayments'
 import type { PaymentFormPayload } from '@/view-models/PaymentFormPayload'
+import { refLisibleDansListe } from '@/utils/ref'
 
 defineOptions({ name: 'FoPayementPage' })
 
@@ -93,6 +94,39 @@ async function ajouterPaiement(salaireId: number) {
     form.montant = ''
   }
 }
+
+/**
+ * Paie en une fois tout le reste dû sur un salaire.
+ * Crée un paiement du montant restant, avec le type et la date du formulaire.
+ */
+async function payerToutLeReste(salaireId: number, montantSalaire: number) {
+  const reste = resteAPayerSalaire(salaireId, montantSalaire)
+  if (reste <= 0) {
+    return
+  }
+
+  const form = getForm(salaireId)
+  const payload: PaymentFormPayload = {
+    salaireId,
+    typePaiement: form.typePaiement,
+    datePaiement: form.datePaiement,
+    montant: reste.toFixed(2),
+  }
+
+  const ok = await paymentStore.createPayment(payload)
+  if (ok) {
+    form.montant = ''
+  }
+}
+
+/** Annule (supprime) un paiement après confirmation. */
+async function annulerPaiement(paymentId: number) {
+  const confirme = window.confirm('Annuler ce paiement ? Cette action est définitive.')
+  if (!confirme) {
+    return
+  }
+  await paymentStore.deletePayment(paymentId)
+}
 </script>
 
 <template>
@@ -109,7 +143,7 @@ async function ajouterPaiement(salaireId: number) {
       <div v-else class="salary-cards">
         <article v-for="salaire in salaireItems" :key="salaire.id" class="salary-card">
           <header class="salary-card-header">
-            <h2>#{{ salaire.id }} — {{ salaire.libelle }}</h2>
+            <h2>#{{ refLisibleDansListe(salaire.id, salaireItems) }} — {{ salaire.libelle }}</h2>
             <span class="salary-meta">
               {{ salaire.salarieNom || salaire.salarieId }} · Montant :
               {{ formatMontant(salaire.montant) }}
@@ -124,6 +158,7 @@ async function ajouterPaiement(salaireId: number) {
                   <th>Date de paiement</th>
                   <th>Méthode de paiement</th>
                   <th>Montant</th>
+                  <th>Action</th>
                 </tr>
               </thead>
 
@@ -132,14 +167,24 @@ async function ajouterPaiement(salaireId: number) {
                   v-for="paiement in listItemsByIdSalary(salaire.id)"
                   :key="paiement.id"
                 >
-                  <td>{{ paiement.id }}</td>
+                  <td>{{ refLisibleDansListe(paiement.id, listItemsByIdSalary(salaire.id)) }}</td>
                   <td>{{ paiement.datePaiement || '—' }}</td>
                   <td>{{ paiement.methodePaiement || '—' }}</td>
                   <td>{{ formatMontant(paiement.montant) }}</td>
+                  <td>
+                    <button
+                      type="button"
+                      class="cancel-btn"
+                      :disabled="saving"
+                      @click="annulerPaiement(paiement.id)"
+                    >
+                      Annuler
+                    </button>
+                  </td>
                 </tr>
 
                 <tr v-if="listItemsByIdSalary(salaire.id).length === 0">
-                  <td colspan="4" class="empty-row">Aucun paiement.</td>
+                  <td colspan="5" class="empty-row">Aucun paiement.</td>
                 </tr>
               </tbody>
             </table>
@@ -188,6 +233,15 @@ async function ajouterPaiement(salaireId: number) {
 
             <button type="submit" :disabled="saving">
               {{ saving ? 'Ajout…' : 'Ajouter un paiement' }}
+            </button>
+
+            <button
+              type="button"
+              class="pay-all-btn"
+              :disabled="saving"
+              @click="payerToutLeReste(salaire.id, salaire.montant)"
+            >
+              Payer tout le reste ({{ formatMontant(resteAPayerSalaire(salaire.id, salaire.montant)) }})
             </button>
           </form>
         </article>
@@ -366,6 +420,36 @@ async function ajouterPaiement(salaireId: number) {
 }
 
 .payment-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Bouton « Payer tout le reste » : distinct du bouton d'ajout (vert). */
+.payment-form button.pay-all-btn {
+  background: #166534;
+}
+
+.payment-form button.pay-all-btn:hover:not(:disabled) {
+  background: #14532d;
+}
+
+/* Bouton « Annuler » sur une ligne de paiement. */
+.cancel-btn {
+  padding: 4px 12px;
+  border: 1px solid #b42318;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #b42318;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cancel-btn:hover:not(:disabled) {
+  background: #fef2f2;
+}
+
+.cancel-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }

@@ -1,0 +1,1 @@
+rm -f database/database.sqlite && npm run db:init

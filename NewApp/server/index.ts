@@ -59,7 +59,6 @@ function parseInput(body: unknown): JourFerieInput {
     libelle: String(b.libelle ?? ''),
     dateDebut: String(b.dateDebut ?? ''),
     dateFin: String(b.dateFin ?? ''),
-    remunere: Number(b.remunere ?? 0) ? 1 : 0,
   }
 }
 
