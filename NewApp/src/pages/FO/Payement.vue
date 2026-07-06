@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 
 import FoNavbar from '@/components/layout/FO-Navbar.vue'
@@ -367,6 +367,9 @@ async function enregistrerEdition(salaireId: number, montantSalaire: number) {
         </article>
       </div>
     </section>
+  </div>
+  <div>
+    <p>Liste des salaires pour le mois et les salaires inserer</p>
   </div>
 </template>
 

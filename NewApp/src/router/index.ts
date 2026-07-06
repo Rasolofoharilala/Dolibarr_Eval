@@ -16,6 +16,7 @@ import Payement from '@/pages/FO/Payement.vue'
 import SalariesDetail from '@/pages/FO/SalariesDetail.vue'
 import SalarieDetail from '@/pages/FO/SalarieDetail.vue'
 import SalaireJour from '@/pages/FO/SalaireJour.vue'
+import PayementMultiple from '@/pages/FO/PayementMultiple.vue'
 
 import { useAuthStore } from '@/stores/authStore'
 
@@ -70,6 +71,11 @@ const router = createRouter({
       path: '/fo/SalaireJour',
       name: 'salaire-jour',
       component: SalaireJour,
+    },
+    {
+      path: '/fo/PayementMultiple',
+      name: 'payement-multiple',
+      component: PayementMultiple,
     },
     {
       path: '/bo',

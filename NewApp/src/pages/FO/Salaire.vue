@@ -404,6 +404,7 @@ function annuler() {
       </div>
     </form>
 
+    <!--  -->
     <section class="salary-list">
       <div class="salary-list-header">
         <h1>Liste des salaires</h1>

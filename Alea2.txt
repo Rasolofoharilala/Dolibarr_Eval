@@ -1,0 +1,17 @@
+Nouvelle page pour generer le payement:
+    Meme filtre pour salarierjour mais pour generer un payement
+        Champ: (par ordre de conditions)
+            Montant
+        
+        Payer
+
+Conditions: 
+    Filtre 1: Mois - Annees
+    Date le plus tot a payer en priorite(salaire) (Exp: Payer 1-02-2026 avant 05-02-2026)
+    Champ: Poste prioritaire, etc, etc, etc 
+    Si il reste de l'argent:
+        Date
+
+Liste des salaire par personne pour le moi selectionner
+    Le Montant par personne
+    Puis par mois 
