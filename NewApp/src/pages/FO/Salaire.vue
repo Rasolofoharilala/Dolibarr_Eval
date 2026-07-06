@@ -23,7 +23,12 @@ const { salaires, loading: salairesLoading, error: salairesError } = storeToRefs
 
 // Composable : logique métier salaires. On passe aussi les users (déjà chargés)
 // pour joindre le nom du salarié à chaque ligne (colonne venant du fk_user).
-const { listItemsWithSalarie: salaireItems, hasSalaires } = useSalaires(salaires, users)
+const {
+  hasSalaires,
+  filtres,
+  salairesFiltres,
+  reinitialiserFiltres,
+} = useSalaires(salaires, users)
 
 onMounted(() => {
   userStore.loadUsers()
@@ -323,9 +328,67 @@ function annuler() {
         <h1>Liste des salaires</h1>
       </div>
 
+      <!-- Filtre multi-critères -->
+      <div class="salary-filters" aria-label="Filtres salaires">
+        <label class="filter-field">
+          <span>Ref</span>
+          <input v-model="filtres.ref" type="search" placeholder="ID" />
+        </label>
+
+        <label class="filter-field">
+          <span>Libellé</span>
+          <input v-model="filtres.libelle" type="search" placeholder="Libellé" />
+        </label>
+
+        <label class="filter-field">
+          <span>Salarié</span>
+          <input v-model="filtres.salarie" type="search" placeholder="Nom du salarié" />
+        </label>
+
+        <div class="filter-field range">
+          <span>Date début</span>
+          <div class="range-inputs">
+            <input v-model="filtres.dateDebutDu" type="date" aria-label="Date début du" />
+            <input v-model="filtres.dateDebutAu" type="date" aria-label="Date début au" />
+          </div>
+        </div>
+
+        <div class="filter-field range">
+          <span>Date fin</span>
+          <div class="range-inputs">
+            <input v-model="filtres.dateFinDu" type="date" aria-label="Date fin du" />
+            <input v-model="filtres.dateFinAu" type="date" aria-label="Date fin au" />
+          </div>
+        </div>
+
+        <div class="filter-field range">
+          <span>Montant</span>
+          <div class="range-inputs">
+            <input v-model="filtres.montantMin" type="number" step="0.01" placeholder="Min" aria-label="Montant min" />
+            <input v-model="filtres.montantMax" type="number" step="0.01" placeholder="Max" aria-label="Montant max" />
+          </div>
+        </div>
+
+        <label class="filter-field">
+          <span>État</span>
+          <select v-model="filtres.etat">
+            <option value="tous">Tous</option>
+            <option value="paye">Payé</option>
+            <option value="attente">En attente</option>
+          </select>
+        </label>
+
+        <button type="button" class="filter-reset" @click="reinitialiserFiltres">
+          Réinitialiser
+        </button>
+      </div>
+
       <p v-if="salairesLoading" class="state">Chargement des salaires...</p>
       <p v-else-if="salairesError" class="state state-error">{{ salairesError }}</p>
       <p v-else-if="!hasSalaires" class="state">Aucun salaire trouvé.</p>
+      <p v-else-if="salairesFiltres.length === 0" class="state">
+        Aucun salaire ne correspond aux filtres.
+      </p>
 
       <div v-else class="table-wrapper">
         <table class="salary-table">
@@ -342,7 +405,7 @@ function annuler() {
           </thead>
 
           <tbody>
-            <tr v-for="salaire in salaireItems" :key="salaire.id">
+            <tr v-for="salaire in salairesFiltres" :key="salaire.id">
               <td>{{ salaire.id }}</td>
               <td>{{ salaire.libelle }}</td>
               <td>{{ salaire.salarieNom || salaire.salarieId }}</td>
@@ -384,6 +447,67 @@ function annuler() {
 .salary-list-header h1 {
   margin: 0 0 12px;
   font-size: 24px;
+}
+
+/* Filtre multi-critères */
+.salary-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  background: #fafafa;
+}
+
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: #444444;
+}
+
+.filter-field > span {
+  font-weight: 600;
+}
+
+.filter-field input,
+.filter-field select {
+  height: 32px;
+  padding: 4px 8px;
+  border: 1px solid #d4d4d4;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #333333;
+  font-size: 13px;
+}
+
+.range-inputs {
+  display: flex;
+  gap: 6px;
+}
+
+.range-inputs input {
+  width: 120px;
+}
+
+.filter-reset {
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid #7560b3;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #7560b3;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.filter-reset:hover {
+  background: #f3effc;
 }
 
 .salary-table {

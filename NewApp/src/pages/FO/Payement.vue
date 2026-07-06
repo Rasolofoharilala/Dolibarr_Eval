@@ -8,6 +8,7 @@ import { useSalaireStore } from '@/stores/salaireStore'
 import { useSalaires } from '@/composables/useSalaires'
 import { usePaymentStore } from '@/stores/paymentStore'
 import { usePayments } from '@/composables/usePayments'
+import type { StatutPaiement } from '@/composables/usePayments'
 import type { PaymentFormPayload } from '@/view-models/PaymentFormPayload'
 
 defineOptions({ name: 'FoPayementPage' })
@@ -32,8 +33,20 @@ const { listItemsWithSalarie: salaireItems, hasSalaires } = useSalaires(salaires
 // Paiements : chargés une seule fois, regroupés par salaire en mémoire.
 const paymentStore = usePaymentStore()
 const { payments, loading: paymentsLoading, saving } = storeToRefs(paymentStore)
-const { listItemsByIdSalary, sumPayementDejaPayer, resteAPayerSalaire, verifEstPayer } =
-  usePayments(payments)
+const {
+  listItemsByIdSalary,
+  sumPayementDejaPayer,
+  resteAPayerSalaire,
+  verifEstPayer,
+  statutPaiement,
+} = usePayments(payments)
+
+// Libellé affiché pour chacun des 3 états de paiement.
+const LIBELLES_STATUT: Record<StatutPaiement, string> = {
+  paye: 'Payé',
+  partiel: 'Paiement partiel',
+  non_paye: 'Non payé',
+}
 
 onMounted(() => {
   userStore.loadUsers()
@@ -133,6 +146,12 @@ async function ajouterPaiement(salaireId: number) {
           </div>
 
           <footer class="salary-card-footer">
+            <span
+              class="status-badge"
+              :class="`status-${statutPaiement(salaire.id, salaire.montant)}`"
+            >
+              {{ LIBELLES_STATUT[statutPaiement(salaire.id, salaire.montant)] }}
+            </span>
             <span class="total total-paid">
               Déjà réglé : {{ formatMontant(sumPayementDejaPayer(salaire.id)) }}
             </span>
@@ -141,11 +160,11 @@ async function ajouterPaiement(salaireId: number) {
             </span>
           </footer>
 
-          <p v-if="verifEstPayer(salaire.id, salaire.montant)" class="paid-badge">
-            ✔ Salaire entièrement payé
-          </p>
-
-          <form v-else class="payment-form" @submit.prevent="ajouterPaiement(salaire.id)">
+          <form
+            v-if="!verifEstPayer(salaire.id, salaire.montant)"
+            class="payment-form"
+            @submit.prevent="ajouterPaiement(salaire.id)"
+          >
             <select v-model="getForm(salaire.id).typePaiement" aria-label="Type de paiement">
               <option v-for="type in TYPES_PAIEMENT" :key="type.id" :value="type.id">
                 {{ type.libelle }}
@@ -284,13 +303,28 @@ async function ajouterPaiement(salaireId: number) {
   color: #b45309;
 }
 
-.paid-badge {
-  margin: 0;
-  padding: 12px 16px;
-  border-top: 1px solid #eeeeee;
-  color: #166534;
-  font-size: 14px;
+/* Badge de statut à 3 états (payé / partiel / non payé), style Dolibarr. */
+.status-badge {
+  margin-right: auto;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 13px;
   font-weight: 600;
+}
+
+.status-paye {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-partiel {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-non_paye {
+  background: #fee2e2;
+  color: #b42318;
 }
 
 .payment-form {

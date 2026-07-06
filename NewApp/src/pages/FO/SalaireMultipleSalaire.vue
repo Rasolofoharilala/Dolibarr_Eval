@@ -1,89 +1,333 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
+
 import FoNavbar from '@/components/layout/FO-Navbar.vue'
 import { useUserStore } from '@/stores/userStore'
-
-import type { MultipleSalaireFormPayload } from '@/view-models/SalaireMultiple'
 import { useSalaireStore } from '@/stores/salaireStore'
+import { useSalaireMultiple } from '@/composables/useSalaireMultiple'
+import type { SalaireFormPayload } from '@/view-models/SalaireFormPayload'
 
-const salaireStore = useSalaireStore()
+defineOptions({ name: 'FoSalaireMultiplePage' })
+
 const userStore = useUserStore()
 const { users, loading, error } = storeToRefs(userStore)
 
-const selectedUserId = ref<number[]>([])
-const dateDebut = ref()
-const dateFin = ref()
+const salaireStore = useSalaireStore()
+const { saving } = storeToRefs(salaireStore)
+
+// Composable : filtre de sélection des salariés (poste, genre, heures).
+const { filtres, postes, salariesFiltres, reinitialiserFiltres } = useSalaireMultiple(users)
+
+// Champs de génération du salaire.
+const dateDebut = ref('')
+const dateFin = ref('')
 const montant = ref('')
 
-function enregistrerMultiple(): boolean {
-    if (selectedUserId.value.length === 0) {
-        console.error('Veuillez sélectionner au moins un salarié')
-        return false
-    }
-    if (!montant.value) {
-        console.error('Veuillez saisir un montant')
-        return false
-    }
-
-    const multipleSalairePayload: MultipleSalaireFormPayload = {
-        salarie: selectedUserId.value,
-        dateDebut: dateDebut.value,
-        dateFin: dateFin.value,
-        montant: montant.value,
-        libelle: "Salaire multiple libelle",
-        commentaires: "Salaire multiple commentaires"
-    }
-
-    console.log("Salaire multiple payload: ", multipleSalairePayload);
-    
-    for (let index = 0; index < (selectedUserId.value).length; index++) {
-        const UnitPayload: UnitMultipleSalaireFormPayload = {
-            salarie: (selectedUserId.value)[index],
-            dateDebut: dateDebut.value,
-            dateFin: dateFin.value,
-            montant: montant.value,
-            libelle: "Salaire multiple libelle",
-            commentaires: "Salaire multiple commentaires"
-        }
-        console.log("Unite payload: ", UnitPayload);        
-        salaireStore.createSalaire(UnitPayload)
-    }
-    
-}
+// Retour après génération.
+const message = ref<string | null>(null)
+const generation = ref(false)
 
 onMounted(() => {
   userStore.loadUsers()
 })
+
+/**
+ * Génère le salaire de TOUS les salariés retenus par le filtre.
+ * Un salaire est créé par salarié, avec les mêmes dates et montant.
+ */
+async function genererSalaire() {
+  message.value = null
+
+  if (salariesFiltres.value.length === 0) {
+    message.value = 'Aucun salarié sélectionné par le filtre.'
+    return
+  }
+  if (!dateDebut.value || !dateFin.value) {
+    message.value = 'Veuillez renseigner les dates de début et de fin.'
+    return
+  }
+  if (!montant.value) {
+    message.value = 'Veuillez saisir un montant.'
+    return
+  }
+
+  generation.value = true
+  let crees = 0
+  let echecs = 0
+
+  for (const salarie of salariesFiltres.value) {
+    const payload: SalaireFormPayload = {
+      salarie: String(salarie.id),
+      libelle: `Salaire du ${dateDebut.value} au ${dateFin.value}`,
+      dateDebut: dateDebut.value,
+      dateFin: dateFin.value,
+      montant: montant.value,
+      commentaires: '',
+    }
+
+    const ok = await salaireStore.createSalaire(payload)
+    if (ok) {
+      crees += 1
+    } else {
+      echecs += 1
+    }
+  }
+
+  generation.value = false
+  message.value = `Génération terminée : ${crees} salaire(s) créé(s)${
+    echecs > 0 ? `, ${echecs} échec(s)` : ''
+  }.`
+}
 </script>
 
 <template>
   <FoNavbar />
-  <h1>Salaire Multiple employer</h1>
 
-  <form @submit.prevent="enregistrerMultiple">
-    <p v-if="loading">Chargement...</p>
-    <p v-else-if="error">{{ error }}</p>
+  <main class="page">
+    <h1>Générer le salaire de plusieurs salariés</h1>
 
-    <span v-for="usersList in users" :key="usersList.id">
-      <input type="checkbox" :value="usersList.id" v-model="selectedUserId" />
-      {{ usersList.nom }}
-    </span>
+    <p v-if="loading" class="state">Chargement des salariés...</p>
+    <p v-else-if="error" class="state state-error">{{ error }}</p>
 
-    <div>
-      <label for="date-debut-multiple">Date debut: </label>
-      <input type="date" name="" id="date-debut-multiple" v-model="dateDebut" />
+    <template v-else>
+      <!-- Filtre de sélection des salariés -->
+      <section class="card">
+        <h2>Filtre des salariés</h2>
 
-      <label for="date-fin-multiple">Date fin: </label>
-      <input type="date" name="" id="date-fin-multiple" v-model="dateFin" />
-    </div>
+        <div class="filters">
+          <label class="field">
+            <span>Poste</span>
+            <select v-model="filtres.poste">
+              <option value="">Tous</option>
+              <option v-for="poste in postes" :key="poste" :value="poste">{{ poste }}</option>
+            </select>
+          </label>
 
-    <div>
-      <label for="">Montant: </label>
-      <input type="number" name="" id="" v-model="montant" />
-    </div>
+          <label class="field">
+            <span>Genre</span>
+            <select v-model="filtres.genre">
+              <option value="">Tous</option>
+              <option value="man">Homme</option>
+              <option value="woman">Femme</option>
+            </select>
+          </label>
 
-    <button type="submit">ENREGISTRER</button>
-  </form>
+          <div class="field range">
+            <span>Heures / semaine</span>
+            <div class="range-inputs">
+              <input v-model="filtres.heuresMin" type="number" min="0" placeholder="Min" aria-label="Heures min" />
+              <input v-model="filtres.heuresMax" type="number" min="0" placeholder="Max" aria-label="Heures max" />
+            </div>
+          </div>
+
+          <button type="button" class="reset-btn" @click="reinitialiserFiltres">Réinitialiser</button>
+        </div>
+      </section>
+
+      <!-- Salariés sélectionnés par le filtre -->
+      <section class="card">
+        <h2>Salariés sélectionnés ({{ salariesFiltres.length }})</h2>
+
+        <p v-if="salariesFiltres.length === 0" class="state">
+          Aucun salarié ne correspond au filtre.
+        </p>
+
+        <div v-else class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Nom</th>
+                <th>Poste</th>
+                <th>Genre</th>
+                <th>Heures / semaine</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="salarie in salariesFiltres" :key="salarie.id">
+                <td>{{ salarie.nomComplet || salarie.nom }}</td>
+                <td>{{ salarie.poste || '—' }}</td>
+                <td>{{ salarie.genre || '—' }}</td>
+                <td>{{ salarie.heureTravailSemaine }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Génération du salaire -->
+      <section class="card">
+        <h2>Générer salaire</h2>
+
+        <div class="generate-fields">
+          <label class="field">
+            <span>Date début</span>
+            <input v-model="dateDebut" type="date" />
+          </label>
+
+          <label class="field">
+            <span>Date fin</span>
+            <input v-model="dateFin" type="date" />
+          </label>
+
+          <label class="field">
+            <span>Montant</span>
+            <input v-model="montant" type="number" step="0.01" min="0" placeholder="Montant" />
+          </label>
+        </div>
+
+        <button
+          type="button"
+          class="generate-btn"
+          :disabled="saving || generation || salariesFiltres.length === 0"
+          @click="genererSalaire"
+        >
+          {{ generation ? 'Génération…' : `Générer salaire (${salariesFiltres.length})` }}
+        </button>
+
+        <p v-if="message" class="message">{{ message }}</p>
+      </section>
+    </template>
+  </main>
 </template>
-<style scoped></style>
+
+<style scoped>
+.page {
+  padding: 24px 16px;
+  color: #1f1f1f;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.page h1 {
+  margin: 0 0 20px;
+  font-size: 24px;
+}
+
+.state {
+  margin: 8px 0;
+  color: #555555;
+}
+
+.state-error {
+  color: #b42318;
+}
+
+.card {
+  max-width: 720px;
+  margin-bottom: 20px;
+  padding: 16px 20px;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.card h2 {
+  margin: 0 0 14px;
+  font-size: 18px;
+}
+
+.filters,
+.generate-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  color: #444444;
+}
+
+.field > span {
+  font-weight: 600;
+}
+
+.field input,
+.field select {
+  height: 34px;
+  padding: 4px 8px;
+  border: 1px solid #d4d4d4;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #333333;
+  font-size: 14px;
+}
+
+.range-inputs {
+  display: flex;
+  gap: 6px;
+}
+
+.range-inputs input {
+  width: 90px;
+}
+
+.reset-btn {
+  height: 34px;
+  padding: 0 14px;
+  border: 1px solid #7560b3;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #7560b3;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reset-btn:hover {
+  background: #f3effc;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 8px 12px;
+  border-bottom: 1px solid #eeeeee;
+  text-align: left;
+  font-size: 14px;
+}
+
+th {
+  font-weight: 600;
+  color: #444444;
+}
+
+.generate-btn {
+  margin-top: 16px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 6px;
+  background: #7560b3;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.generate-btn:hover:not(:disabled) {
+  background: #6652a4;
+}
+
+.generate-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.message {
+  margin: 12px 0 0;
+  color: #166534;
+  font-size: 14px;
+}
+</style>

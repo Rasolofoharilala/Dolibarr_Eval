@@ -4,6 +4,12 @@ import type { Payment } from '@/models/Payment'
 import type { PaymentListItem } from '@/view-models/PaymentListItem'
 import { mapPaymentToListItem } from '@/mappers/PaymentMapper'
 
+/** Les trois états de paiement d'un salaire (comme Dolibarr). */
+export type StatutPaiement = 'paye' | 'partiel' | 'non_paye'
+
+// Tolérance pour absorber les arrondis flottants (ex: 999.9999998 vs 1000).
+const EPSILON = 0.001
+
 /**
  * Composable PARAMÉTRÉ — logique métier des paiements de salaire.
  *
@@ -49,8 +55,28 @@ export function usePayments(payments: Ref<Payment[]>) {
    */
   function verifEstPayer(idSalaire: number, montantSalaire: number): boolean {
     const reste = resteAPayerSalaire(idSalaire, montantSalaire)
-    const EPSILON = 0.001
     return reste <= EPSILON
+  }
+
+  /**
+   * Statut de paiement à 3 états, comme dans Dolibarr :
+   *  - `paye`     : reste à payer = 0 (le déjà-réglé couvre le montant)
+   *  - `partiel`  : un montant a été payé mais il reste à payer
+   *  - `non_paye` : rien n'a encore été payé
+   *
+   * L'EPSILON absorbe les arrondis flottants pour éviter un faux « partiel ».
+   */
+  function statutPaiement(idSalaire: number, montantSalaire: number): StatutPaiement {
+    const dejaPaye = sumPayementDejaPayer(idSalaire)
+    const reste = resteAPayerSalaire(idSalaire, montantSalaire)
+
+    if (reste <= EPSILON) {
+      return 'paye'
+    }
+    if (dejaPaye > EPSILON) {
+      return 'partiel'
+    }
+    return 'non_paye'
   }
 
   /** Viewmodels de ligne (sous-tableau des paiements d'un salaire). */
@@ -63,6 +89,7 @@ export function usePayments(payments: Ref<Payment[]>) {
     sumPayementDejaPayer,
     resteAPayerSalaire,
     verifEstPayer,
+    statutPaiement,
     listItemsByIdSalary,
   }
 }
