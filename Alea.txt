@@ -1,0 +1,90 @@
+Creation d'une nouvelle page pour generer Salaire
+    Parametres: Mois - Annees
+        Champ 1: salaire par jour
+        Champ 2: pourcentage (Majoration jour ferieer)
+
+Makao
+    Mifidy employer
+    Mois - Annees
+    Salaire par jour
+    Pourcentage 
+
+Izay jour mbola tsisy karama no asina salaire 
+
+Izay intervalle mbola tsisy no higenerena salaire
+Ito ilay efa oa:
+1 - 10 
+
+Ito vaovao
+11 - 31
+
+Raha misy jour feriee 
+Salaire Par jour * Majoration 
+
+Creation de page: SalaireJour.vue
+Contenue:
+    Similaire InsertionMultiple
+    
+    input:date (Mois - Annees)
+    Salaire -> Salaire par jour
+    Pourcentage de majoration
+
+funtion NombreDeJourDansIntervalles(Date fin, date debut): number /
+-> nombreDeJours
+
+Get ListeSalairePourUnMois: retourne la liste de salaire du mois
+
+Liste : (filtree date debut ascendant )
+    1
+        Date Debut (1 - 03 - 2026)
+        Date Fin (8 - 03 -2026)
+    
+    2
+        Date Debut (15 - 03 -2026)
+        Date Fin (18 - 03 -2026)
+
+Boucle: ListeIntervallePourLeMois
+
+    if(NombreDeJourDansIntervalles() > 0)
+        nombreDeJour = NombreDeJourDansIntervalles(Date debut mois -> Date debut salaire n)
+        DateDebutJ+1
+        
+        funtion NombreDeJourDansIntervalles(Date fin salaire n , date debut salaire n+1): number /
+    NombreDeJourDansIntervalles(Date debut mois -> Date fin de mois)
+
+    
+    type intervalle:
+        intervalle1:
+            NombreJour: 5
+            DateDebut: DateActuelle + 1 
+            DateFin: Date Fin-1
+
+export type SalaireFormPayload = {
+  salarie: string <- NaN
+  libelle: string <- NaN
+  dateDebut: string -> intervalle.DateDebut
+  dateFin: string <- intervalle.DateFin
+  montant: string <- NombreJour * Salaire Par Jour
+  commentaires: string <- NaN
+}
+
+Gestion Jour feriee:
+SELECT * jourFerie WHERE Mois = ? AND Annees = ?
+    ex nouvelle ans -> 1/01/2026 -> 5/01/2026
+         Fete -> 6/01/2026 -> 10/01/2026
+
+    if(DateDebutIntervalle < DateJourFeriee < DateFinIntervalle){
+          = (Ecart(Date debut Jour feriee, Date fin jourFerie) * Salaire)*(Majoration)
+    }
+
+export type SalaireFormPayload = {
+  salarie: string
+  libelle: string
+  dateDebut: string 
+  dateFin: string
+  montant: string
+  commentaires: string
+}
+
+    
+    

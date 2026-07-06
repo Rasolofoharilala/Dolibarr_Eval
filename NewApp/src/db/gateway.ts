@@ -8,6 +8,7 @@ import {
   DELETE_JOUR_FERIE,
   DELETE_ALL_JOURS_FERIES,
   RESET_SEQUENCES,
+  SELECT_JOUR_FERIE_BY_MOIS_ANNEE
 } from './queries'
 
 // Forme d'une ligne telle que stockée / renvoyée par SQLite.
@@ -31,6 +32,10 @@ export function getAllJoursFeries(): JourFerieRow[] {
 
 export function getJourFerieById(id: number): JourFerieRow | undefined {
   return db.prepare(SELECT_JOUR_FERIE_BY_ID).get(id) as JourFerieRow | undefined
+}
+
+export function getJourFerieByDate(date: Date): JourFerieRow | undefined {
+  return db.prepare(SELECT_JOUR_FERIE_BY_MOIS_ANNEE).get(date) as JourFerieRow | undefined
 }
 
 export function createJourFerie(input: JourFerieInput): JourFerieRow {

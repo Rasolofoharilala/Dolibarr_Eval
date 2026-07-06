@@ -28,6 +28,14 @@ export const DELETE_JOUR_FERIE = `
   WHERE id = ?
 `
 
+export const SELECT_JOUR_FERIE_BY_MOIS_ANNEE = `
+  SELECT id, libelle, date_debut, date_fin, date_creation
+  FROM jours_feries
+  WHERE strftime('%m', date_debut) = ?
+    AND strftime('%Y', date_debut) = ?
+  ORDER BY date_debut ASC
+`
+
 // Réinitialisation — vide entièrement les tables gérées par l'application.
 // La structure est conservée ; seules les lignes sont supprimées.
 export const DELETE_ALL_JOURS_FERIES = `DELETE FROM jours_feries`

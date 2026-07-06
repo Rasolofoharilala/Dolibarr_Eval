@@ -31,6 +31,17 @@ export async function getJoursFeries(): Promise<JourFerie[]> {
   return data.map(mapApiJourFerieToJourFerie)
 }
 
+export async function getJoursFeriesByDate(DateInput: date): Promise<JourFerie[]> {
+  const response = await fetch(baseUrl(), { headers: { Accept: 'application/json' } })
+
+  if (!response.ok) {
+    throw new Error(`Erreur API : ${response.status}`)
+  }
+
+  const data: ApiJourFerie[] = await response.json()
+  return data.map(mapApiJourFerieToJourFerie)
+}
+
 /** POST /jours-feries → crée un jour férié. */
 export async function createJourFerie(form: JourFerieForm): Promise<JourFerie> {
   const response = await fetch(baseUrl(), {
