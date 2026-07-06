@@ -17,4 +17,6 @@ export type Payment = {
   montant: number
   datePaiement: string
   methodePaiement: string
+  /** ID du type de paiement Dolibarr (2=VIR, 4=LIQ, 6=CB, 7=CHQ…), pour l'édition. */
+  typePaiementId: string
 }

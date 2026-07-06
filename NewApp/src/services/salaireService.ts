@@ -1,6 +1,7 @@
 import {
   mapDolibarrSalaireToSalaire,
   mapSalaireFormToDolibarrPayload,
+  mapSalaireFormToUpdatePayload,
 } from '@/mappers/SalaireMapper'
 
 import type { DolibarrSalaire } from '@/types/DolibarrSalaire'
@@ -52,6 +53,27 @@ export async function getSalaires(): Promise<Salaire[]> {
   return salaires.map(mapDolibarrSalaireToSalaire)
 }
 
+/** READ unitaire : un salaire par id (GET /salaries/{id}), mappé vers le model. */
+export async function getSalaireById(id: number): Promise<Salaire> {
+  if (!API_URL || !API_KEY) {
+    throw new Error('Configuration API Dolibarr manquante')
+  }
+
+  const response = await fetch(`${API_URL}${SALAIRE_ENDPOINT}/${id}`, {
+    method: 'GET',
+    headers: {
+      Accept: 'application/json',
+      DOLAPIKEY: API_KEY,
+    },
+  })
+
+  if (!response.ok) {
+    throw new Error(`Erreur API Dolibarr : ${response.status}`)
+  }
+
+  return mapDolibarrSalaireToSalaire(await response.json())
+}
+
 /** Crée un salaire à partir du viewmodel de formulaire. */
 export async function createSalaire(payload: SalaireFormPayload): Promise<number> {
   if (!API_URL || !API_KEY) {
@@ -77,4 +99,48 @@ export async function createSalaire(payload: SalaireFormPayload): Promise<number
 
   // Dolibarr renvoie l'id du salaire créé (utile pour y rattacher des paiements).
   return Number(await response.json())
+}
+
+/** Modifie un salaire existant (PUT /salaries/{id}) à partir du viewmodel de formulaire. */
+export async function updateSalaire(id: number, payload: SalaireFormPayload): Promise<void> {
+  if (!API_URL || !API_KEY) {
+    throw new Error('Configuration API Dolibarr manquante')
+  }
+
+  const dolibarrPayload = mapSalaireFormToUpdatePayload(payload)
+
+  const response = await fetch(`${API_URL}${SALAIRE_ENDPOINT}/${id}`, {
+    method: 'PUT',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      DOLAPIKEY: API_KEY,
+    },
+    body: JSON.stringify(dolibarrPayload),
+  })
+
+  if (!response.ok) {
+    const errorText = await response.text()
+    throw new Error(`Erreur API Dolibarr : ${response.status} - ${errorText}`)
+  }
+}
+
+/** Supprime un salaire (DELETE /salaries/{id}). */
+export async function deleteSalaire(id: number): Promise<void> {
+  if (!API_URL || !API_KEY) {
+    throw new Error('Configuration API Dolibarr manquante')
+  }
+
+  const response = await fetch(`${API_URL}${SALAIRE_ENDPOINT}/${id}`, {
+    method: 'DELETE',
+    headers: {
+      Accept: 'application/json',
+      DOLAPIKEY: API_KEY,
+    },
+  })
+
+  if (!response.ok) {
+    const errorText = await response.text()
+    throw new Error(`Erreur API Dolibarr : ${response.status} - ${errorText}`)
+  }
 }

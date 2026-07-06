@@ -26,6 +26,13 @@ type CreateDolibarrSalairePayload = {
   paye: string
 }
 
+/**
+ * Body PUT /salaries/{id}. Identique à la création moins `paye` : on ne veut
+ * pas réinitialiser l'état « payé » d'un salaire lors d'une simple édition de
+ * ses champs (libellé, montant, dates, salarié, commentaires).
+ */
+type UpdateDolibarrSalairePayload = Omit<CreateDolibarrSalairePayload, 'paye'>
+
 function toNullableNumber(value: string | number | null | undefined): number | null {
   return value === null || value === undefined ? null : Number(value)
 }
@@ -108,5 +115,19 @@ export function mapSalaireFormToDolibarrPayload(
     dateep: dateInputToTimestamp(payload.dateFin),
     note: payload.commentaires,
     paye: '0',
+  }
+}
+
+/** Viewmodel de formulaire → payload Dolibarr PUT /salaries/{id} (sans `paye`). */
+export function mapSalaireFormToUpdatePayload(
+  payload: SalaireFormPayload,
+): UpdateDolibarrSalairePayload {
+  return {
+    fk_user: payload.salarie,
+    label: payload.libelle,
+    amount: payload.montant,
+    datesp: dateInputToTimestamp(payload.dateDebut),
+    dateep: dateInputToTimestamp(payload.dateFin),
+    note: payload.commentaires,
   }
 }

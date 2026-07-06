@@ -58,6 +58,10 @@ const dateFin = ref(getLastDayOfMonth(new Date()))
 const montant = ref('')
 const commentaires = ref('')
 
+// Id du salaire en cours d'édition (null = création d'un nouveau salaire).
+// Quand renseigné, le formulaire du haut modifie ce salaire au lieu d'en créer un.
+const editingSalaireId = ref<number | null>(null)
+
 const enregistrerPaiement = ref(false)
 const modeReglement = ref('')
 const datePaiement = ref(today)
@@ -98,8 +102,53 @@ async function enregistrer(): Promise<boolean> {
 
   console.log('Salaire payload: ', salairePayload)
 
-  // La logique de POST (+ rechargement) vit dans le store.
+  // En édition : PUT sur le salaire sélectionné, puis on quitte le mode édition.
+  // Sinon : création (POST). La logique d'écriture (+ rechargement) vit dans le store.
+  if (editingSalaireId.value !== null) {
+    const ok = await salaireStore.updateSalaire(editingSalaireId.value, salairePayload)
+    if (ok) {
+      annuler()
+    }
+    return ok
+  }
+
   return salaireStore.createSalaire(salairePayload)
+}
+
+/**
+ * Passe le formulaire du haut en mode ÉDITION : préremplit les champs avec le
+ * salaire cliqué et remonte la page vers le formulaire.
+ *
+ * On repart du model `Salaire` COMPLET (retrouvé par id dans le store), car la
+ * ligne du tableau (`SalaireListItemWithSalarie`) ne porte pas les commentaires.
+ */
+function modifierSalaire(salaireId: number) {
+  const salaire = salaires.value.find((s) => s.id === salaireId)
+  if (!salaire) {
+    return
+  }
+
+  editingSalaireId.value = salaire.id
+  salarie.value = String(salaire.salarieId)
+  libelle.value = salaire.libelle
+  dateDebut.value = salaire.dateDebut
+  dateFin.value = salaire.dateFin
+  montant.value = String(salaire.montant)
+  commentaires.value = salaire.commentaires ?? ''
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+/** Supprime un salaire après confirmation, puis quitte l'édition si c'était lui. */
+async function supprimerSalaire(salaireId: number) {
+  const confirme = window.confirm('Supprimer ce salaire ? Cette action est définitive.')
+  if (!confirme) {
+    return
+  }
+
+  const ok = await salaireStore.deleteSalaire(salaireId)
+  if (ok && editingSalaireId.value === salaireId) {
+    annuler()
+  }
 }
 
 async function enregistrerEtNouveau() {
@@ -119,6 +168,11 @@ async function enregistrerEtNouveau() {
 }
 
 function annuler() {
+  editingSalaireId.value = null
+  salarie.value = ''
+  libelle.value = 'Salaire'
+  dateDebut.value = getFirstDayOfMonth(new Date())
+  dateFin.value = getLastDayOfMonth(new Date())
   montant.value = ''
   commentaires.value = ''
   enregistrerPaiement.value = false
@@ -133,6 +187,11 @@ function annuler() {
   <FoNavbar />
 
   <div class="salary-page">
+    <p v-if="editingSalaireId !== null" class="edit-banner">
+      Modification du salaire #{{ editingSalaireId }} — cliquez sur ANNULER pour revenir à la
+      création.
+    </p>
+
     <form class="salary-form" @submit.prevent="enregistrer">
       <div class="form-section">
         <div class="form-row">
@@ -310,9 +369,17 @@ function annuler() {
         </div>
 
         <div class="actions">
-          <button type="submit">ENREGISTRER</button>
+          <button type="submit">
+            {{ editingSalaireId !== null ? 'METTRE À JOUR' : 'ENREGISTRER' }}
+          </button>
 
-          <button type="button" @click="enregistrerEtNouveau">ENREGISTRER ET NOUVEAU</button>
+          <button
+            v-if="editingSalaireId === null"
+            type="button"
+            @click="enregistrerEtNouveau"
+          >
+            ENREGISTRER ET NOUVEAU
+          </button>
 
           <button type="button" @click="annuler">ANNULER</button>
         </div>
@@ -409,6 +476,7 @@ function annuler() {
               <th>Date début</th>
               <th>Date fin</th>
               <th>Statut</th>
+              <th>Action</th>
             </tr>
           </thead>
 
@@ -421,6 +489,19 @@ function annuler() {
               <td>{{ salaire.dateDebut }}</td>
               <td>{{ salaire.dateFin }}</td>
               <td>{{ salaire.estPaye ? 'Payé' : 'En attente' }}</td>
+              <td class="salaire-actions">
+                <button type="button" class="edit-salaire-btn" @click="modifierSalaire(salaire.id)">
+                  Modifier
+                </button>
+                <button
+                  type="button"
+                  class="delete-salaire-btn"
+                  :disabled="salairesLoading"
+                  @click="supprimerSalaire(salaire.id)"
+                >
+                  Supprimer
+                </button>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -534,6 +615,57 @@ function annuler() {
 .salary-table th {
   font-size: 14px;
   font-weight: 600;
+}
+
+.edit-banner {
+  margin: 0;
+  padding: 12px 24px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 15px;
+  font-weight: 600;
+  border-bottom: 1px solid #fcd34d;
+}
+
+.edit-salaire-btn {
+  padding: 6px 14px;
+  border: 1px solid #7560b3;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #7560b3;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edit-salaire-btn:hover {
+  background: #f3effc;
+}
+
+.salaire-actions {
+  display: flex;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.delete-salaire-btn {
+  padding: 6px 14px;
+  border: 1px solid #b42318;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #b42318;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.delete-salaire-btn:hover:not(:disabled) {
+  background: #fef2f2;
+}
+
+.delete-salaire-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .salary-form {

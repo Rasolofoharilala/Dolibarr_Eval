@@ -1,6 +1,7 @@
 import {
   mapDolibarrPaymentToPayment,
   mapPaymentFormToDolibarrPayload,
+  mapPaymentFormToUpdatePayload,
 } from '@/mappers/PaymentMapper'
 import type { DolibarrPayment } from '@/types/DolibarrPayment'
 import type { Payment } from '@/models/Payment'
@@ -61,6 +62,33 @@ export async function getPayments(): Promise<Payment[]> {
 }
 
 /**
+ * READ unitaire : un paiement par id, mappé vers le model.
+ *
+ * ⚠️ Asymétrie Dolibarr : la LECTURE unitaire passe par
+ * `GET /salaries/payments/{id}`, alors que l'update et le delete passent par
+ * `/salaries/{id}/payments` (voir plus bas).
+ */
+export async function getPaymentById(paymentId: number): Promise<Payment> {
+  if (!API_URL || !API_KEY) {
+    throw new Error('Configuration API Dolibarr manquante')
+  }
+
+  const response = await fetch(`${API_URL}${PAYMENTS_ENDPOINT}/${paymentId}`, {
+    method: 'GET',
+    headers: {
+      Accept: 'application/json',
+      DOLAPIKEY: API_KEY,
+    },
+  })
+
+  if (!response.ok) {
+    throw new Error(`Erreur API Dolibarr : ${response.status}`)
+  }
+
+  return mapDolibarrPaymentToPayment(await response.json())
+}
+
+/**
  * Crée un paiement sur une fiche salaire (POST /salaries/{id}/payments).
  *
  * Renvoie l'id du paiement créé (Dolibarr renvoie l'id brut).
@@ -88,6 +116,39 @@ export async function createPayment(form: PaymentFormPayload): Promise<number> {
   }
 
   return Number(await response.json())
+}
+
+/**
+ * Modifie un paiement de salaire existant (PUT /salaries/{paymentId}/payments).
+ *
+ * Comme pour le DELETE, `{paymentId}` est l'id du PAIEMENT (le back-end fait
+ * `PaymentSalary->fetch($id)` puis met à jour la fiche). On envoie le montant,
+ * la date et le type de paiement.
+ */
+export async function updatePayment(
+  paymentId: number,
+  form: PaymentFormPayload,
+): Promise<void> {
+  if (!API_URL || !API_KEY) {
+    throw new Error('Configuration API Dolibarr manquante')
+  }
+
+  const body = mapPaymentFormToUpdatePayload(form)
+
+  const response = await fetch(`${API_URL}${SALARIES_ENDPOINT}/${paymentId}/payments`, {
+    method: 'PUT',
+    headers: {
+      Accept: 'application/json',
+      'Content-Type': 'application/json',
+      DOLAPIKEY: API_KEY,
+    },
+    body: JSON.stringify(body),
+  })
+
+  if (!response.ok) {
+    const errorText = await response.text()
+    throw new Error(`Erreur API Dolibarr : ${response.status} - ${errorText}`)
+  }
 }
 
 /**

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, reactive } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 
 import FoNavbar from '@/components/layout/FO-Navbar.vue'
@@ -127,6 +127,54 @@ async function annulerPaiement(paymentId: number) {
   }
   await paymentStore.deletePayment(paymentId)
 }
+
+// ── Édition en ligne d'un paiement existant ──────────────────────────────────
+// Un seul paiement éditable à la fois : on garde son id + les valeurs en cours
+// de saisie. `null` = aucune ligne en édition.
+type PaymentEditState = { typePaiement: string; datePaiement: string; montant: string }
+
+const editingPaymentId = ref<number | null>(null)
+const editForm = reactive<PaymentEditState>({ typePaiement: '', datePaiement: '', montant: '' })
+
+/** Ouvre l'édition d'une ligne en préremplissant le formulaire avec ses valeurs. */
+function ouvrirEdition(paiement: {
+  id: number
+  typePaiementId: string
+  datePaiement: string
+  montant: number
+}) {
+  editingPaymentId.value = paiement.id
+  editForm.typePaiement = paiement.typePaiementId || '4'
+  editForm.datePaiement = paiement.datePaiement || aujourdhui
+  editForm.montant = String(paiement.montant)
+}
+
+/** Ferme l'édition sans enregistrer. */
+function annulerEdition() {
+  editingPaymentId.value = null
+}
+
+/** Enregistre les modifications du paiement en cours d'édition. */
+async function enregistrerEdition(salaireId: number) {
+  if (editingPaymentId.value === null) {
+    return
+  }
+  if (!editForm.montant || Number(editForm.montant) <= 0) {
+    return
+  }
+
+  const payload: PaymentFormPayload = {
+    salaireId,
+    typePaiement: editForm.typePaiement,
+    datePaiement: editForm.datePaiement,
+    montant: editForm.montant,
+  }
+
+  const ok = await paymentStore.updatePayment(editingPaymentId.value, payload)
+  if (ok) {
+    editingPaymentId.value = null
+  }
+}
 </script>
 
 <template>
@@ -165,19 +213,68 @@ async function annulerPaiement(paymentId: number) {
               <tbody>
                 <tr v-for="paiement in listItemsByIdSalary(salaire.id)" :key="paiement.id">
                   <td>{{ refLisibleDansListe(paiement.id, listItemsByIdSalary(salaire.id)) }}</td>
-                  <td>{{ paiement.datePaiement || '—' }}</td>
-                  <td>{{ paiement.methodePaiement || '—' }}</td>
-                  <td>{{ formatMontant(paiement.montant) }}</td>
-                  <td>
-                    <button
-                      type="button"
-                      class="cancel-btn"
-                      :disabled="saving"
-                      @click="annulerPaiement(paiement.id)"
-                    >
-                      Annuler
-                    </button>
-                  </td>
+
+                  <!-- Mode ÉDITION de cette ligne -->
+                  <template v-if="editingPaymentId === paiement.id">
+                    <td>
+                      <input v-model="editForm.datePaiement" type="date" aria-label="Date" />
+                    </td>
+                    <td>
+                      <select v-model="editForm.typePaiement" aria-label="Type de paiement">
+                        <option v-for="type in TYPES_PAIEMENT" :key="type.id" :value="type.id">
+                          {{ type.libelle }}
+                        </option>
+                      </select>
+                    </td>
+                    <td>
+                      <input
+                        v-model="editForm.montant"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        aria-label="Montant"
+                        class="edit-montant"
+                      />
+                    </td>
+                    <td class="row-actions">
+                      <button
+                        type="button"
+                        class="save-btn"
+                        :disabled="saving"
+                        @click="enregistrerEdition(salaire.id)"
+                      >
+                        {{ saving ? 'Enregistrement…' : 'Enregistrer' }}
+                      </button>
+                      <button type="button" class="cancel-btn" :disabled="saving" @click="annulerEdition">
+                        Annuler
+                      </button>
+                    </td>
+                  </template>
+
+                  <!-- Mode LECTURE -->
+                  <template v-else>
+                    <td>{{ paiement.datePaiement || '—' }}</td>
+                    <td>{{ paiement.methodePaiement || '—' }}</td>
+                    <td>{{ formatMontant(paiement.montant) }}</td>
+                    <td class="row-actions">
+                      <button
+                        type="button"
+                        class="edit-btn"
+                        :disabled="saving || editingPaymentId !== null"
+                        @click="ouvrirEdition(paiement)"
+                      >
+                        Modifier
+                      </button>
+                      <button
+                        type="button"
+                        class="cancel-btn"
+                        :disabled="saving || editingPaymentId !== null"
+                        @click="annulerPaiement(paiement.id)"
+                      >
+                        Annuler
+                      </button>
+                    </td>
+                  </template>
                 </tr>
 
                 <tr v-if="listItemsByIdSalary(salaire.id).length === 0">
@@ -451,5 +548,68 @@ async function annulerPaiement(paymentId: number) {
 .cancel-btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+
+/* Actions d'une ligne de paiement (Modifier / Annuler / Enregistrer). */
+.row-actions {
+  display: flex;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+/* Bouton « Modifier » (bascule la ligne en édition). */
+.edit-btn {
+  padding: 4px 12px;
+  border: 1px solid #7560b3;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #7560b3;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edit-btn:hover:not(:disabled) {
+  background: #f3effc;
+}
+
+.edit-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Bouton « Enregistrer » (valide l'édition en ligne). */
+.save-btn {
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: #166534;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.save-btn:hover:not(:disabled) {
+  background: #14532d;
+}
+
+.save-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Champs de saisie en ligne (édition d'un paiement dans le tableau). */
+.payment-table input,
+.payment-table select {
+  height: 30px;
+  padding: 2px 6px;
+  border: 1px solid #d7d7d7;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.payment-table input.edit-montant {
+  width: 100px;
 }
 </style>

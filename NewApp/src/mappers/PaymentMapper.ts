@@ -27,6 +27,18 @@ type CreateDolibarrPaymentPayload = {
   amounts: Record<string, string>
 }
 
+/**
+ * Body attendu par Dolibarr PUT /salaries/{paymentId}/payments.
+ *
+ * L'update écrit directement les colonnes de la fiche de paiement (contrairement
+ * à la création qui ventile via `amounts`/`chid`).
+ */
+type UpdateDolibarrPaymentPayload = {
+  amount: string
+  datepaye: number
+  fk_typepayment: number
+}
+
 function dateInputToTimestamp(date: string): number {
   return Math.floor(new Date(`${date}T00:00:00`).getTime() / 1000)
 }
@@ -54,6 +66,8 @@ export function mapDolibarrPaymentToPayment(payment: DolibarrPayment): Payment {
     datePaiement: timestampToInputDate(payment.datepaye ?? payment.datep),
     // Libellé lisible si présent (ex: "Credit card"), sinon le code (ex: "CB").
     methodePaiement: payment.type_label ?? payment.type_code ?? '',
+    // ID du type (fk_typepayment), pour préremplir le <select> à l'édition.
+    typePaiementId: String(payment.fk_typepayment ?? ''),
   }
 }
 
@@ -64,6 +78,7 @@ export function mapPaymentToListItem(payment: Payment): PaymentListItem {
     datePaiement: payment.datePaiement,
     methodePaiement: payment.methodePaiement,
     montant: payment.montant,
+    typePaiementId: payment.typePaiementId,
   }
 }
 
@@ -78,5 +93,16 @@ export function mapPaymentFormToDolibarrPayload(
     datepaye: dateInputToTimestamp(form.datePaiement),
     chid: form.salaireId,
     amounts: { [String(form.salaireId)]: form.montant },
+  }
+}
+
+/** Viewmodel de formulaire → payload Dolibarr PUT /salaries/{paymentId}/payments. */
+export function mapPaymentFormToUpdatePayload(
+  form: PaymentFormPayload,
+): UpdateDolibarrPaymentPayload {
+  return {
+    amount: form.montant,
+    datepaye: dateInputToTimestamp(form.datePaiement),
+    fk_typepayment: Number(form.typePaiement),
   }
 }
