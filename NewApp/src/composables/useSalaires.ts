@@ -15,13 +15,23 @@ import { filtresVides, type SalaireFiltres } from '@/view-models/SalaireFiltres'
  * chargement / loading / error restent la responsabilité du store, géré par la
  * page.
  *
- * @param salaires Référence réactive vers la liste des `Salaire`.
- * @param users    (Optionnel) Référence vers les `User` déjà chargés, pour
- *                 joindre le nom du salarié à chaque ligne (colonne venant de
- *                 la foreign key `fk_user`). Sans users, `listItemsWithSalarie`
- *                 renvoie un nom vide.
+ * @param salaires   Référence réactive vers la liste des `Salaire`.
+ * @param users      (Optionnel) Référence vers les `User` déjà chargés, pour
+ *                   joindre le nom du salarié à chaque ligne (colonne venant de
+ *                   la foreign key `fk_user`). Sans users, `listItemsWithSalarie`
+ *                   renvoie un nom vide.
+ * @param estPayeReel (Optionnel) Prédicat `(salaireId, montant) => booléen`
+ *                   donnant l'état payé RÉEL, recalculé depuis les paiements. Le
+ *                   filtre « État » l'utilise en priorité ; sans lui, il retombe
+ *                   sur le drapeau figé `estPaye` de Dolibarr. À fournir dès que
+ *                   la page connaît les paiements, pour un filtre juste après
+ *                   toute mise à jour.
  */
-export function useSalaires(salaires: Ref<Salaire[]>, users?: Ref<User[]>) {
+export function useSalaires(
+  salaires: Ref<Salaire[]>,
+  users?: Ref<User[]>,
+  estPayeReel?: (salaireId: number, montant: number) => boolean,
+) {
   const search = ref('')
 
   /** Table de correspondance `id du salarié → nom`, pour la jointure. */
@@ -95,7 +105,19 @@ export function useSalaires(salaires: Ref<Salaire[]>, users?: Ref<User[]>) {
     return true
   }
 
-  function passeEtat(estPaye: boolean): boolean {
+  /**
+   * Le salaire passe-t-il le filtre « État » ?
+   *
+   * Utilise l'état payé RÉEL (recalculé depuis les paiements) si un prédicat a
+   * été fourni au composable ; sinon retombe sur le drapeau figé `estPaye`.
+   */
+  function passeEtat(item: SalaireListItemWithSalarie): boolean {
+    if (filtres.etat === 'tous') {
+      return true
+    }
+
+    const estPaye = estPayeReel ? estPayeReel(item.id, item.montant) : item.estPaye
+
     if (filtres.etat === 'paye') {
       return estPaye
     }
@@ -118,7 +140,7 @@ export function useSalaires(salaires: Ref<Salaire[]>, users?: Ref<User[]>) {
         dansBornes(item.dateDebut, filtres.dateDebutDu, filtres.dateDebutAu) &&
         dansBornes(item.dateFin, filtres.dateFinDu, filtres.dateFinAu) &&
         montantDansBornes(item.montant, filtres.montantMin, filtres.montantMax) &&
-        passeEtat(item.estPaye),
+        passeEtat(item),
     ),
   )
 

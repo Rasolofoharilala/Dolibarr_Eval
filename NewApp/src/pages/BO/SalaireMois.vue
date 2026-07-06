@@ -5,7 +5,9 @@ import { storeToRefs } from 'pinia'
 import BoNavbar from '@/components/layout/BO-Navbar.vue'
 import { useUserStore } from '@/stores/userStore'
 import { useSalaireStore } from '@/stores/salaireStore'
+import { usePaymentStore } from '@/stores/paymentStore'
 import { useSalaireMois } from '@/composables/useSalaireMois'
+import { getStatutSalaire, LIBELLES_STATUT } from '@/utils/statutSalaire'
 import { refLisibleDansListe } from '@/utils/ref'
 
 // Stores : données brutes (chargement).
@@ -15,15 +17,25 @@ const { users } = storeToRefs(userStore)
 const salaireStore = useSalaireStore()
 const { salaires } = storeToRefs(salaireStore)
 
+// Paiements : nécessaires pour le STATUT RÉEL (source unique statutSalaire).
+const paymentStore = usePaymentStore()
+const { payments } = storeToRefs(paymentStore)
+
 // Composable : logique métier « par mois ».
 const { mois, salairesDuMois, cartes, rows, totalAvecGRH, totalSansGRH } = useSalaireMois(
   users,
   salaires,
 )
 
+/** Libellé de statut d'un salaire, recalculé depuis les paiements réels. */
+function libelleStatut(salaireId: number, montant: number): string {
+  return LIBELLES_STATUT[getStatutSalaire(payments.value, salaireId, montant).statut]
+}
+
 onMounted(() => {
   userStore.loadUsers()
   salaireStore.loadSalaires()
+  paymentStore.loadPayments()
 })
 
 defineOptions({ name: 'BoSalaireMoisPage' })
@@ -76,7 +88,7 @@ defineOptions({ name: 'BoSalaireMoisPage' })
                 <td>{{ salaire.montant }}</td>
                 <td>{{ salaire.dateDebut }}</td>
                 <td>{{ salaire.dateFin }}</td>
-                <td>{{ salaire.estPaye ? 'Payé' : 'En attente' }}</td>
+                <td>{{ libelleStatut(salaire.id, salaire.montant) }}</td>
               </tr>
             </tbody>
           </table>

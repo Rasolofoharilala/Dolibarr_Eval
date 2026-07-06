@@ -7,6 +7,9 @@ import { useUserStore } from '@/stores/userStore'
 import { useUsers } from '@/composables/useUsers'
 import { useSalaireStore } from '@/stores/salaireStore'
 import { useSalaires } from '@/composables/useSalaires'
+import { usePaymentStore } from '@/stores/paymentStore'
+import { usePayments } from '@/composables/usePayments'
+import { LIBELLES_STATUT } from '@/utils/statutSalaire'
 import { refLisibleDansListe } from '@/utils/ref'
 
 import type { SalaireFormPayload } from '@/view-models/SalaireFormPayload'
@@ -22,13 +25,29 @@ const { options: salarieOptions } = useUsers(users)
 const salaireStore = useSalaireStore()
 const { salaires, loading: salairesLoading, error: salairesError } = storeToRefs(salaireStore)
 
+// Store paiements : sert à recalculer le STATUT RÉEL de chaque salaire.
+// Le champ `paye` de Dolibarr est un drapeau figé : il ne se recalcule pas
+// quand on modifie le montant d'un salaire ou un paiement. On dérive donc le
+// statut des montants payés (comme la page Paiement), pour qu'il reste juste
+// après toute mise à jour.
+const paymentStore = usePaymentStore()
+const { payments } = storeToRefs(paymentStore)
+const { statutPaiement, verifEstPayer } = usePayments(payments)
+
 // Composable : logique métier salaires. On passe aussi les users (déjà chargés)
-// pour joindre le nom du salarié à chaque ligne (colonne venant du fk_user).
-const { hasSalaires, filtres, salairesFiltres, reinitialiserFiltres } = useSalaires(salaires, users)
+// pour joindre le nom du salarié à chaque ligne (colonne venant du fk_user), et
+// le prédicat d'état payé RÉEL (recalculé depuis les paiements) pour que le
+// filtre « État » reste juste après toute mise à jour.
+const { hasSalaires, filtres, salairesFiltres, reinitialiserFiltres } = useSalaires(
+  salaires,
+  users,
+  verifEstPayer,
+)
 
 onMounted(() => {
   userStore.loadUsers()
   salaireStore.loadSalaires()
+  paymentStore.loadPayments()
 })
 
 defineOptions({ name: 'FoSalairePage' })
@@ -107,6 +126,9 @@ async function enregistrer(): Promise<boolean> {
   if (editingSalaireId.value !== null) {
     const ok = await salaireStore.updateSalaire(editingSalaireId.value, salairePayload)
     if (ok) {
+      // Le montant a pu changer → le statut (déduit des paiements) doit être
+      // recalculé : on recharge les paiements pour rafraîchir la colonne Statut.
+      await paymentStore.loadPayments()
       annuler()
     }
     return ok
@@ -488,7 +510,14 @@ function annuler() {
               <td>{{ salaire.montant }}</td>
               <td>{{ salaire.dateDebut }}</td>
               <td>{{ salaire.dateFin }}</td>
-              <td>{{ salaire.estPaye ? 'Payé' : 'En attente' }}</td>
+              <td>
+                <span
+                  class="status-badge"
+                  :class="`status-${statutPaiement(salaire.id, salaire.montant)}`"
+                >
+                  {{ LIBELLES_STATUT[statutPaiement(salaire.id, salaire.montant)] }}
+                </span>
+              </td>
               <td class="salaire-actions">
                 <button type="button" class="edit-salaire-btn" @click="modifierSalaire(salaire.id)">
                   Modifier
@@ -640,6 +669,30 @@ function annuler() {
 
 .edit-salaire-btn:hover {
   background: #f3effc;
+}
+
+/* Badge de statut à 3 états (recalculé depuis les paiements), style Dolibarr. */
+.status-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.status-paye {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-partiel {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-non_paye {
+  background: #fee2e2;
+  color: #b42318;
 }
 
 .salaire-actions {

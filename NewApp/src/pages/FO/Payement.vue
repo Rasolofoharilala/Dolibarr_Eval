@@ -8,7 +8,7 @@ import { useSalaireStore } from '@/stores/salaireStore'
 import { useSalaires } from '@/composables/useSalaires'
 import { usePaymentStore } from '@/stores/paymentStore'
 import { usePayments } from '@/composables/usePayments'
-import type { StatutPaiement } from '@/composables/usePayments'
+import { LIBELLES_STATUT } from '@/utils/statutSalaire'
 import type { PaymentFormPayload } from '@/view-models/PaymentFormPayload'
 import { refLisibleDansListe } from '@/utils/ref'
 
@@ -41,13 +41,6 @@ const {
   verifEstPayer,
   statutPaiement,
 } = usePayments(payments)
-
-// Libellé affiché pour chacun des 3 états de paiement.
-const LIBELLES_STATUT: Record<StatutPaiement, string> = {
-  paye: 'Payé',
-  partiel: 'Paiement partiel',
-  non_paye: 'Non payé',
-}
 
 onMounted(() => {
   userStore.loadUsers()

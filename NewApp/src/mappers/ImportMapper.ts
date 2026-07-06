@@ -28,7 +28,7 @@ export function formatDateFrToISO(date: string): string {
     return ''
   }
 
-  const [, jour, mois, annee] = match
+  const [, jour = '', mois = '', annee = ''] = match
   const anneeComplete = annee.length === 2 ? `20${annee}` : annee
 
   return `${anneeComplete}-${mois.padStart(2, '0')}-${jour.padStart(2, '0')}`
@@ -88,8 +88,8 @@ export function parsePaiements(champ: string): PaiementImport[] {
   let match: RegExpExecArray | null
   while ((match = regex.exec(champ)) !== null) {
     paiements.push({
-      date: formatDateFrToISO(match[1]),
-      montant: parseMontantFr(match[2]),
+      date: formatDateFrToISO(match[1] ?? ''),
+      montant: parseMontantFr(match[2] ?? ''),
     })
   }
 
