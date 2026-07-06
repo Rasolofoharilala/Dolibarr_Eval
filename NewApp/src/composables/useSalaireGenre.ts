@@ -52,6 +52,24 @@ export function useSalaireGenre(users: Ref<User[]>, salaires: Ref<Salaire[]>) {
   /** Total SANS salaire GRH = somme amount total uniquement. */
   const totalSansGRH = computed(() => totalSalaireAmount.value)
 
+  // ── Récapitulatif par genre — INDÉPENDANT du filtre `gender` ────────────────
+  // Calculé sur TOUS les users (pas via `rows`, qui est filtré par le <select>).
+
+  /** Total (GRH + amount total) pour un genre donné. */
+  function totalPourGenre(genderValue: string): number {
+    return filterUserByGender(genderValue).reduce((total, user) => {
+      const amount = sumSalaire(salairesByUser(salaires.value, user.id))
+      return total + user.salaire + amount
+    }, 0)
+  }
+
+  /** Récapitulatif homme / femme / total, toujours sur l'ensemble des données. */
+  const recapGenres = computed(() => {
+    const man = totalPourGenre('man')
+    const woman = totalPourGenre('woman')
+    return { man, woman, total: man + woman }
+  })
+
   return {
     gender,
     filterUserByGender,
@@ -60,5 +78,6 @@ export function useSalaireGenre(users: Ref<User[]>, salaires: Ref<Salaire[]>) {
     totalSalaireAmount,
     totalAvecGRH,
     totalSansGRH,
+    recapGenres,
   }
 }

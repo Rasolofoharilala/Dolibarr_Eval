@@ -15,12 +15,18 @@ const salaireStore = useSalaireStore()
 const { salaires } = storeToRefs(salaireStore)
 
 // Composable : toute la logique métier (filtres, sommes, totaux par genre).
-const { gender, rows, totalAvecGRH, totalSansGRH } = useSalaireGenre(users, salaires)
+const { gender, rows, totalAvecGRH, totalSansGRH, recapGenres } = useSalaireGenre(users, salaires)
 
 onMounted(() => {
   userStore.loadUsers()
   salaireStore.loadSalaires()
 })
+
+// Formate un montant sur 2 décimales (fr-FR), pour éviter les traînées binaires
+// des additions de flottants (ex. 4377.5599999999995 → « 4 377,56 »).
+function formatMontant(valeur: number): string {
+  return valeur.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}
 
 defineOptions({ name: 'BoSalaireGenrePage' })
 </script>
@@ -32,6 +38,38 @@ defineOptions({ name: 'BoSalaireGenrePage' })
     <header class="page-header">
       <h1>Salaire par genre</h1>
     </header>
+
+    <!-- Récapitulatif homme / femme / total — indépendant du filtre ci-dessous. -->
+    <section class="recap">
+      <h2>Récapitulatif par genre (toutes données)</h2>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Genre</th>
+              <th>Salaire total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Homme (man)</td>
+              <td>{{ formatMontant(recapGenres.man) }}</td>
+            </tr>
+            <tr>
+              <td>Femme (woman)</td>
+              <td>{{ formatMontant(recapGenres.woman) }}</td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td>Total</td>
+              <td>{{ formatMontant(recapGenres.total) }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </section>
 
     <section class="filters">
       <label class="field">
@@ -62,8 +100,8 @@ defineOptions({ name: 'BoSalaireGenrePage' })
             <td>{{ row.gender }}</td>
             <td>{{ row.nom || '-' }}</td>
             <td>{{ row.prenom || '-' }}</td>
-            <td>{{ row.salaireGRH }}</td>
-            <td>{{ row.salaireAmountTotal }}</td>
+            <td>{{ formatMontant(row.salaireGRH) }}</td>
+            <td>{{ formatMontant(row.salaireAmountTotal) }}</td>
           </tr>
 
           <tr v-if="rows.length === 0">
@@ -74,11 +112,11 @@ defineOptions({ name: 'BoSalaireGenrePage' })
         <tfoot>
           <tr>
             <td colspan="5">Salaire {{ gender }} (avec salaireGRH)</td>
-            <td>{{ totalAvecGRH }}</td>
+            <td>{{ formatMontant(totalAvecGRH) }}</td>
           </tr>
           <tr>
             <td colspan="5">Salaire {{ gender }} (sans salaireGRH)</td>
-            <td>{{ totalSansGRH }}</td>
+            <td>{{ formatMontant(totalSansGRH) }}</td>
           </tr>
         </tfoot>
       </table>
@@ -98,6 +136,17 @@ defineOptions({ name: 'BoSalaireGenrePage' })
 .page-header h1 {
   margin: 0;
   font-size: 28px;
+  font-weight: 600;
+}
+
+.recap {
+  margin-bottom: 24px;
+  max-width: 420px;
+}
+
+.recap h2 {
+  margin: 0 0 12px;
+  font-size: 18px;
   font-weight: 600;
 }
 
