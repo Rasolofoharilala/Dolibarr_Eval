@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { storeToRefs } from 'pinia'
 
 import FoNavbar from '@/components/layout/FO-Navbar.vue'
@@ -18,6 +18,31 @@ const { saving } = storeToRefs(salaireStore)
 
 // Composable : filtre de sélection des salariés (poste, genre, heures).
 const { filtres, postes, salariesFiltres, reinitialiserFiltres } = useSalaireMultiple(users)
+
+// Salariés exclus manuellement de la génération (par id). Le filtre les garde
+// dans la liste, mais on ignore leur paiement au moment de générer.
+const exclus = ref<Set<number>>(new Set())
+
+function estExclu(id: number): boolean {
+  return exclus.value.has(id)
+}
+
+function basculerExclusion(id: number) {
+  // Recrée le Set pour déclencher la réactivité Vue.
+  const suivant = new Set(exclus.value)
+  if (suivant.has(id)) {
+    suivant.delete(id)
+  } else {
+    suivant.add(id)
+  }
+  exclus.value = suivant
+}
+
+// Salariés réellement retenus : filtrés ET non exclus. C'est cette liste qui
+// sert de base à la génération et au compteur du bouton.
+const salariesRetenus = computed(() =>
+  salariesFiltres.value.filter((salarie) => !exclus.value.has(salarie.id)),
+)
 
 // Champs de génération du salaire.
 const dateDebut = ref('')
@@ -39,8 +64,8 @@ onMounted(() => {
 async function genererSalaire() {
   message.value = null
 
-  if (salariesFiltres.value.length === 0) {
-    message.value = 'Aucun salarié sélectionné par le filtre.'
+  if (salariesRetenus.value.length === 0) {
+    message.value = 'Aucun salarié retenu (tous filtrés ou exclus).'
     return
   }
   if (!dateDebut.value || !dateFin.value) {
@@ -56,7 +81,7 @@ async function genererSalaire() {
   let crees = 0
   let echecs = 0
 
-  for (const salarie of salariesFiltres.value) {
+  for (const salarie of salariesRetenus.value) {
     const payload: SalaireFormPayload = {
       salarie: String(salarie.id),
       libelle: `Salaire du ${dateDebut.value} au ${dateFin.value}`,
@@ -127,7 +152,7 @@ async function genererSalaire() {
 
       <!-- Salariés sélectionnés par le filtre -->
       <section class="card">
-        <h2>Salariés sélectionnés ({{ salariesFiltres.length }})</h2>
+        <h2>Salariés sélectionnés ({{ salariesRetenus.length }} / {{ salariesFiltres.length }})</h2>
 
         <p v-if="salariesFiltres.length === 0" class="state">
           Aucun salarié ne correspond au filtre.
@@ -141,14 +166,29 @@ async function genererSalaire() {
                 <th>Poste</th>
                 <th>Genre</th>
                 <th>Heures / semaine</th>
+                <th>Action</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="salarie in salariesFiltres" :key="salarie.id">
+              <tr
+                v-for="salarie in salariesFiltres"
+                :key="salarie.id"
+                :class="{ excluded: estExclu(salarie.id) }"
+              >
                 <td>{{ salarie.nomComplet || salarie.nom }}</td>
                 <td>{{ salarie.poste || '—' }}</td>
                 <td>{{ salarie.genre || '—' }}</td>
                 <td>{{ salarie.heureTravailSemaine }}</td>
+                <td>
+                  <button
+                    type="button"
+                    class="exclude-btn"
+                    :class="{ 'is-excluded': estExclu(salarie.id) }"
+                    @click="basculerExclusion(salarie.id)"
+                  >
+                    {{ estExclu(salarie.id) ? 'Réintégrer' : 'Exclure' }}
+                  </button>
+                </td>
               </tr>
             </tbody>
           </table>
@@ -179,10 +219,10 @@ async function genererSalaire() {
         <button
           type="button"
           class="generate-btn"
-          :disabled="saving || generation || salariesFiltres.length === 0"
+          :disabled="saving || generation || salariesRetenus.length === 0"
           @click="genererSalaire"
         >
-          {{ generation ? 'Génération…' : `Générer salaire (${salariesFiltres.length})` }}
+          {{ generation ? 'Génération…' : `Générer salaire (${salariesRetenus.length})` }}
         </button>
 
         <p v-if="message" class="message">{{ message }}</p>
@@ -302,6 +342,41 @@ td {
 th {
   font-weight: 600;
   color: #444444;
+}
+
+/* Ligne d'un salarié exclu : grisée et barrée pour la distinguer d'un coup d'œil. */
+.excluded td {
+  color: #999999;
+  text-decoration: line-through;
+  background: #fafafa;
+}
+
+.excluded td:last-child {
+  text-decoration: none;
+}
+
+.exclude-btn {
+  padding: 4px 12px;
+  border: 1px solid #b42318;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #b42318;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.exclude-btn:hover {
+  background: #fef2f2;
+}
+
+.exclude-btn.is-excluded {
+  border-color: #166534;
+  color: #166534;
+}
+
+.exclude-btn.is-excluded:hover {
+  background: #f0fdf4;
 }
 
 .generate-btn {
