@@ -8,7 +8,7 @@ import { useSalaireStore } from '@/stores/salaireStore'
 import { useSalaires } from '@/composables/useSalaires'
 import { usePaymentStore } from '@/stores/paymentStore'
 import { usePayments } from '@/composables/usePayments'
-import { LIBELLES_STATUT } from '@/utils/statutSalaire'
+import { LIBELLES_STATUT, EPSILON } from '@/utils/statutSalaire'
 import type { PaymentFormPayload } from '@/view-models/PaymentFormPayload'
 import { refLisibleDansListe } from '@/utils/ref'
 
@@ -67,10 +67,20 @@ function getForm(salaireId: number): PaymentFormState {
   return forms[salaireId]
 }
 
-async function ajouterPaiement(salaireId: number) {
+async function ajouterPaiement(salaireId: number, montantSalaire: number) {
   const form = getForm(salaireId)
 
   if (!form.montant || Number(form.montant) <= 0) {
+    return
+  }
+
+  // Protection : le montant saisi ne doit pas dépasser le reste à payer,
+  // sinon on créerait un « déjà payé » supérieur au salaire (reste négatif).
+  const reste = resteAPayerSalaire(salaireId, montantSalaire)
+  if (Number(form.montant) > reste + EPSILON) {
+    window.alert(
+      `Le montant saisi (${formatMontant(Number(form.montant))}) dépasse le reste à payer (${formatMontant(reste)}).`,
+    )
     return
   }
 
@@ -128,6 +138,9 @@ type PaymentEditState = { typePaiement: string; datePaiement: string; montant: s
 
 const editingPaymentId = ref<number | null>(null)
 const editForm = reactive<PaymentEditState>({ typePaiement: '', datePaiement: '', montant: '' })
+// Montant d'origine du paiement en cours d'édition : sert à recalculer le
+// reste à payer sans compter deux fois ce paiement (protection anti-dépassement).
+const montantEditionInitial = ref(0)
 
 /** Ouvre l'édition d'une ligne en préremplissant le formulaire avec ses valeurs. */
 function ouvrirEdition(paiement: {
@@ -140,6 +153,7 @@ function ouvrirEdition(paiement: {
   editForm.typePaiement = paiement.typePaiementId || '4'
   editForm.datePaiement = paiement.datePaiement || aujourdhui
   editForm.montant = String(paiement.montant)
+  montantEditionInitial.value = paiement.montant
 }
 
 /** Ferme l'édition sans enregistrer. */
@@ -148,11 +162,23 @@ function annulerEdition() {
 }
 
 /** Enregistre les modifications du paiement en cours d'édition. */
-async function enregistrerEdition(salaireId: number) {
+async function enregistrerEdition(salaireId: number, montantSalaire: number) {
   if (editingPaymentId.value === null) {
     return
   }
   if (!editForm.montant || Number(editForm.montant) <= 0) {
+    return
+  }
+
+  // Protection : le nouveau montant ne doit pas dépasser le reste à payer.
+  // On exclut l'ancien montant de ce paiement du « déjà payé » (sinon on le
+  // compterait deux fois), pour obtenir le maximum réellement autorisé.
+  const resteHorsCePaiement =
+    resteAPayerSalaire(salaireId, montantSalaire) + montantEditionInitial.value
+  if (Number(editForm.montant) > resteHorsCePaiement + EPSILON) {
+    window.alert(
+      `Le montant saisi (${formatMontant(Number(editForm.montant))}) dépasse le reste à payer (${formatMontant(resteHorsCePaiement)}).`,
+    )
     return
   }
 
@@ -234,7 +260,7 @@ async function enregistrerEdition(salaireId: number) {
                         type="button"
                         class="save-btn"
                         :disabled="saving"
-                        @click="enregistrerEdition(salaire.id)"
+                        @click="enregistrerEdition(salaire.id, salaire.montant)"
                       >
                         {{ saving ? 'Enregistrement…' : 'Enregistrer' }}
                       </button>
@@ -300,7 +326,7 @@ async function enregistrerEdition(salaireId: number) {
           <form
             v-if="!verifEstPayer(salaire.id, salaire.montant)"
             class="payment-form"
-            @submit.prevent="ajouterPaiement(salaire.id)"
+            @submit.prevent="ajouterPaiement(salaire.id, salaire.montant)"
           >
             <select v-model="getForm(salaire.id).typePaiement" aria-label="Type de paiement">
               <option v-for="type in TYPES_PAIEMENT" :key="type.id" :value="type.id">

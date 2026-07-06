@@ -1,0 +1,16 @@
+scenario:
+import
+tsisy image
+
+ajout holiday:
+14/02/2024
+22/02/2024
+
+generer salaire import:
+technicien
+Fevrier 2024
+Salaire 20
+majoration 100%
+
+dashboard:
+salaire par genre

@@ -1,4 +1,5 @@
 {
+  "fastMode": true,
   "permissions": {
     "deny": [
       "Bash(git *)",
