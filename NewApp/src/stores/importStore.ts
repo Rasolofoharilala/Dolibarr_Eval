@@ -132,7 +132,9 @@ export const useImportStore = defineStore('import', () => {
         const userId = refMap.get(refEmploye)
         if (userId === undefined) {
           ok = false
-          log(`✗ ${image.name} : employé ref ${refEmploye} introuvable (importer les users d'abord).`)
+          log(
+            `✗ ${image.name} : employé ref ${refEmploye} introuvable (importer les users d'abord).`,
+          )
           continue
         }
         const base64 = await fileToBase64(image)
@@ -168,7 +170,9 @@ export const useImportStore = defineStore('import', () => {
         const userId = refMap.get(salaire.refEmploye)
         if (userId === undefined) {
           ok = false
-          log(`✗ salaire #${salaire.refSalaire} : employé ref ${salaire.refEmploye} introuvable (importer les users d'abord).`)
+          log(
+            `✗ salaire #${salaire.refSalaire} : employé ref ${salaire.refEmploye} introuvable (importer les users d'abord).`,
+          )
           continue
         }
 

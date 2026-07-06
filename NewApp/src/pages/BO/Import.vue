@@ -72,8 +72,8 @@ function importerSalaires() {
     <h1>Import</h1>
 
     <p class="intro">
-      Choisissez les fichiers à importer, puis lancez l'import (ordre : users → images → salaires
-      + paiements). Chaque import peut aussi être lancé individuellement (les users doivent exister
+      Choisissez les fichiers à importer, puis lancez l'import (ordre : users → images → salaires +
+      paiements). Chaque import peut aussi être lancé individuellement (les users doivent exister
       avant les images et les salaires).
     </p>
 
@@ -109,7 +109,12 @@ function importerSalaires() {
         Ne pas importer les images
       </label>
 
-      <button type="button" class="import-btn primary" :disabled="running !== null" @click="importerTout">
+      <button
+        type="button"
+        class="import-btn primary"
+        :disabled="running !== null"
+        @click="importerTout"
+      >
         {{ running === 'tout' ? 'Import en cours…' : 'Tout importer' }}
       </button>
     </section>
@@ -119,15 +124,30 @@ function importerSalaires() {
       <h2>Imports individuels</h2>
 
       <div class="actions">
-        <button type="button" class="import-btn" :disabled="running !== null" @click="importerUsers">
+        <button
+          type="button"
+          class="import-btn"
+          :disabled="running !== null"
+          @click="importerUsers"
+        >
           {{ running === 'users' ? 'Import…' : '1. Importer les users' }}
         </button>
 
-        <button type="button" class="import-btn" :disabled="running !== null" @click="importerImages">
+        <button
+          type="button"
+          class="import-btn"
+          :disabled="running !== null"
+          @click="importerImages"
+        >
           {{ running === 'images' ? 'Import…' : '2. Importer les images' }}
         </button>
 
-        <button type="button" class="import-btn" :disabled="running !== null" @click="importerSalaires">
+        <button
+          type="button"
+          class="import-btn"
+          :disabled="running !== null"
+          @click="importerSalaires"
+        >
           {{ running === 'salaires' ? 'Import…' : '3. Importer salaires + paiements' }}
         </button>
       </div>

@@ -24,12 +24,7 @@ const { salaires, loading: salairesLoading, error: salairesError } = storeToRefs
 
 // Composable : logique métier salaires. On passe aussi les users (déjà chargés)
 // pour joindre le nom du salarié à chaque ligne (colonne venant du fk_user).
-const {
-  hasSalaires,
-  filtres,
-  salairesFiltres,
-  reinitialiserFiltres,
-} = useSalaires(salaires, users)
+const { hasSalaires, filtres, salairesFiltres, reinitialiserFiltres } = useSalaires(salaires, users)
 
 onMounted(() => {
   userStore.loadUsers()
@@ -365,8 +360,20 @@ function annuler() {
         <div class="filter-field range">
           <span>Montant</span>
           <div class="range-inputs">
-            <input v-model="filtres.montantMin" type="number" step="0.01" placeholder="Min" aria-label="Montant min" />
-            <input v-model="filtres.montantMax" type="number" step="0.01" placeholder="Max" aria-label="Montant max" />
+            <input
+              v-model="filtres.montantMin"
+              type="number"
+              step="0.01"
+              placeholder="Min"
+              aria-label="Montant min"
+            />
+            <input
+              v-model="filtres.montantMax"
+              type="number"
+              step="0.01"
+              placeholder="Max"
+              aria-label="Montant max"
+            />
           </div>
         </div>
 

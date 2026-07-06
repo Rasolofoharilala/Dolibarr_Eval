@@ -163,10 +163,7 @@ async function annulerPaiement(paymentId: number) {
               </thead>
 
               <tbody>
-                <tr
-                  v-for="paiement in listItemsByIdSalary(salaire.id)"
-                  :key="paiement.id"
-                >
+                <tr v-for="paiement in listItemsByIdSalary(salaire.id)" :key="paiement.id">
                   <td>{{ refLisibleDansListe(paiement.id, listItemsByIdSalary(salaire.id)) }}</td>
                   <td>{{ paiement.datePaiement || '—' }}</td>
                   <td>{{ paiement.methodePaiement || '—' }}</td>
@@ -241,7 +238,9 @@ async function annulerPaiement(paymentId: number) {
               :disabled="saving"
               @click="payerToutLeReste(salaire.id, salaire.montant)"
             >
-              Payer tout le reste ({{ formatMontant(resteAPayerSalaire(salaire.id, salaire.montant)) }})
+              Payer tout le reste ({{
+                formatMontant(resteAPayerSalaire(salaire.id, salaire.montant))
+              }})
             </button>
           </form>
         </article>

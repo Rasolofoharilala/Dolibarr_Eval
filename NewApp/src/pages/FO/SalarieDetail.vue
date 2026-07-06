@@ -41,10 +41,7 @@ const totalSalaires = computed(() =>
 
 /** Total déjà payé (somme des paiements de tous ses salaires, depuis toujours). */
 const totalDejaPaye = computed(() =>
-  salairesSalarie.value.reduce(
-    (total, salaire) => total + sumPayementDejaPayer(salaire.id),
-    0,
-  ),
+  salairesSalarie.value.reduce((total, salaire) => total + sumPayementDejaPayer(salaire.id), 0),
 )
 
 /** Reste à payer TOTAL du salarié = somme des restes de chacun de ses salaires. */
@@ -81,13 +78,34 @@ function formatMontant(valeur: number): string {
       <section class="card infos">
         <h1>{{ salarie.nomComplet || salarie.nom || salarie.login }}</h1>
         <dl class="infos-grid">
-          <div><dt>Identifiant</dt><dd>{{ salarie.login || '—' }}</dd></div>
-          <div><dt>Genre</dt><dd>{{ salarie.genre || '—' }}</dd></div>
-          <div><dt>Poste</dt><dd>{{ salarie.poste || '—' }}</dd></div>
-          <div><dt>Email</dt><dd>{{ salarie.email || '—' }}</dd></div>
-          <div><dt>Téléphone</dt><dd>{{ salarie.telephoneMobile || salarie.telephoneBureau || '—' }}</dd></div>
-          <div><dt>Heures / semaine</dt><dd>{{ salarie.heureTravailSemaine }}</dd></div>
-          <div><dt>Date d'embauche</dt><dd>{{ salarie.dateEmbauche || '—' }}</dd></div>
+          <div>
+            <dt>Identifiant</dt>
+            <dd>{{ salarie.login || '—' }}</dd>
+          </div>
+          <div>
+            <dt>Genre</dt>
+            <dd>{{ salarie.genre || '—' }}</dd>
+          </div>
+          <div>
+            <dt>Poste</dt>
+            <dd>{{ salarie.poste || '—' }}</dd>
+          </div>
+          <div>
+            <dt>Email</dt>
+            <dd>{{ salarie.email || '—' }}</dd>
+          </div>
+          <div>
+            <dt>Téléphone</dt>
+            <dd>{{ salarie.telephoneMobile || salarie.telephoneBureau || '—' }}</dd>
+          </div>
+          <div>
+            <dt>Heures / semaine</dt>
+            <dd>{{ salarie.heureTravailSemaine }}</dd>
+          </div>
+          <div>
+            <dt>Date d'embauche</dt>
+            <dd>{{ salarie.dateEmbauche || '—' }}</dd>
+          </div>
         </dl>
       </section>
 

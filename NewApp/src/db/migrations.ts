@@ -5,22 +5,28 @@
 // createTables() qui ne s'exécute qu'une fois sur une base vierge, ces
 // migrations tournent à CHAQUE démarrage : elles doivent donc être
 // IDEMPOTENTES (ré-exécutables sans erreur ni double effet).
-import { db } from './connection'
-
-/** Vrai si la colonne existe déjà dans la table (SQLite n'a pas de
- *  « ADD COLUMN IF NOT EXISTS », on vérifie donc nous-mêmes). */
-function columnExists(table: string, column: string): boolean {
-  const cols = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]
-  return cols.some((c) => c.name === column)
-}
 
 export function runMigrations() {
   // Ajouter ici les évolutions de schéma sur des tables existantes.
-
-  // --- Exemple de migration : ajout de la colonne `remunere` sur jours_feries.
-  // Idempotent : on n'ajoute la colonne que si elle n'existe pas déjà, donc
-  // relancer le serveur plusieurs fois ne pose aucun problème.
-  if (!columnExists('jours_feries', 'remunere')) {
-    db.exec(`ALTER TABLE jours_feries ADD COLUMN remunere INTEGER NOT NULL DEFAULT 0`)
-  }
+  //
+  // --- EXEMPLE (désactivé) : ajout de la colonne `remunere` sur jours_feries.
+  // Modèle d'une migration idempotente. SQLite n'a pas de « ADD COLUMN IF NOT
+  // EXISTS » : on vérifie donc soi-même la présence de la colonne (via le
+  // helper `columnExists` ci-dessous) avant de l'ajouter, pour que relancer le
+  // serveur plusieurs fois ne pose aucun problème.
+  //
+  // Laissé commenté volontairement : `remunere` a été retirée du schéma, on ne
+  // veut pas la réintroduire. Pour tester une vraie migration, décommenter le
+  // bloc ci-dessous ET son import/helper.
+  //
+  // import { db } from './connection'   // (à remonter en haut du fichier)
+  //
+  // function columnExists(table: string, column: string): boolean {
+  //   const cols = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]
+  //   return cols.some((c) => c.name === column)
+  // }
+  //
+  // if (!columnExists('jours_feries', 'remunere')) {
+  //   db.exec(`ALTER TABLE jours_feries ADD COLUMN remunere INTEGER NOT NULL DEFAULT 0`)
+  // }
 }

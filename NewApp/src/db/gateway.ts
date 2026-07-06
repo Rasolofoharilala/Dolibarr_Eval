@@ -34,9 +34,7 @@ export function getJourFerieById(id: number): JourFerieRow | undefined {
 }
 
 export function createJourFerie(input: JourFerieInput): JourFerieRow {
-  const result = db
-    .prepare(INSERT_JOUR_FERIE)
-    .run(input.libelle, input.dateDebut, input.dateFin)
+  const result = db.prepare(INSERT_JOUR_FERIE).run(input.libelle, input.dateDebut, input.dateFin)
 
   return getJourFerieById(Number(result.lastInsertRowid))!
 }

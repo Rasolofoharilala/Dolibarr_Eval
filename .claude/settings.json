@@ -1,6 +1,18 @@
 {
   "permissions": {
+    "deny": [
+      "Bash(git *)",
+      "Bash(rm *)",
+      "Bash(rmdir *)",
+      "Bash(unlink *)",
+      "Bash(shred *)",
+      "Bash(trash *)",
+      "Bash(sudo rm *)",
+      "Bash(find * -delete)",
+      "Bash(find * -exec rm *)"
+    ],
     "allow": [
+      "Bash",
       "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\({k:d.get\\(k\\) for k in \\('id','login','admin'\\)}\\)\")",
       "Bash(python3 -c \"import sys,json; d=json.load\\(sys.stdin\\); print\\(len\\(d if isinstance\\(d,list\\) else [d]\\)\\)\")",
       "Bash(cat src/models/Salaire.ts)",
@@ -31,7 +43,12 @@
       "Bash(echo \"---db/server clean, exit:$?---\")",
       "Bash(echo \"exit:$?\")",
       "Bash(echo \"exit-grep:$?\")",
-      "Bash(node -e \"const D=require\\('better-sqlite3'\\);const db=new D\\('./database/database.sqlite'\\);console.log\\(db.prepare\\(\\\\\"PRAGMA table_info\\(jours_feries\\)\\\\\"\\).all\\(\\).map\\(c=>c.name\\).join\\(', '\\)\\);db.close\\(\\)\")"
+      "Bash(node -e \"const D=require\\('better-sqlite3'\\);const db=new D\\('./database/database.sqlite'\\);console.log\\(db.prepare\\(\\\\\"PRAGMA table_info\\(jours_feries\\)\\\\\"\\).all\\(\\).map\\(c=>c.name\\).join\\(', '\\)\\);db.close\\(\\)\")",
+      "Bash(chmod +x DropDatabase.sh)",
+      "Bash(./DropDatabase.sh)",
+      "Bash(node -e \"const D=require\\('better-sqlite3'\\);const db=new D\\('./database/database.sqlite'\\);console.log\\('Colonnes:',db.prepare\\(\\\\\"PRAGMA table_info\\(jours_feries\\)\\\\\"\\).all\\(\\).map\\(c=>c.name\\).join\\(', '\\)\\);db.close\\(\\)\")",
+      "Skill(update-config)",
+      "Skill(update-config:*)"
     ]
   }
 }

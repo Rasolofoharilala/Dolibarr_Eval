@@ -141,12 +141,26 @@ async function genererSalaire() {
           <div class="field range">
             <span>Heures / semaine</span>
             <div class="range-inputs">
-              <input v-model="filtres.heuresMin" type="number" min="0" placeholder="Min" aria-label="Heures min" />
-              <input v-model="filtres.heuresMax" type="number" min="0" placeholder="Max" aria-label="Heures max" />
+              <input
+                v-model="filtres.heuresMin"
+                type="number"
+                min="0"
+                placeholder="Min"
+                aria-label="Heures min"
+              />
+              <input
+                v-model="filtres.heuresMax"
+                type="number"
+                min="0"
+                placeholder="Max"
+                aria-label="Heures max"
+              />
             </div>
           </div>
 
-          <button type="button" class="reset-btn" @click="reinitialiserFiltres">Réinitialiser</button>
+          <button type="button" class="reset-btn" @click="reinitialiserFiltres">
+            Réinitialiser
+          </button>
         </div>
       </section>
 
