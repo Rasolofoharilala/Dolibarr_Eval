@@ -68,13 +68,8 @@ async function supprimer(jour: JourFerie) {
         </label>
 
         <label class="field">
-          <span>Date début</span>
-          <input v-model="form.dateDebut.value" type="date" />
-        </label>
-
-        <label class="field">
-          <span>Date fin</span>
-          <input v-model="form.dateFin.value" type="date" />
+          <span>Date</span>
+          <input v-model="form.date.value" type="date" />
         </label>
 
         <div class="actions">
@@ -95,8 +90,7 @@ async function supprimer(jour: JourFerie) {
           <tr>
             <th>ID</th>
             <th>Libellé</th>
-            <th>Date début</th>
-            <th>Date fin</th>
+            <th>Date</th>
             <th>Date création</th>
             <th>Actions</th>
           </tr>
@@ -105,8 +99,7 @@ async function supprimer(jour: JourFerie) {
           <tr v-for="jour in joursFeries" :key="jour.id">
             <td>{{ refLisibleDansListe(jour.id, joursFeries) }}</td>
             <td>{{ jour.libelle }}</td>
-            <td>{{ jour.dateDebut }}</td>
-            <td>{{ jour.dateFin }}</td>
+            <td>{{ jour.date }}</td>
             <td>{{ jour.dateCreation }}</td>
             <td class="row-actions">
               <button type="button" @click="modifier(jour)">Modifier</button>
@@ -114,7 +107,7 @@ async function supprimer(jour: JourFerie) {
             </td>
           </tr>
           <tr v-if="joursFeries.length === 0">
-            <td colspan="6" class="empty">Aucun jour férié.</td>
+            <td colspan="5" class="empty">Aucun jour férié.</td>
           </tr>
         </tbody>
       </table>

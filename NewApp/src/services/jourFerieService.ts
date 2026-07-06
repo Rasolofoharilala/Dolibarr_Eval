@@ -31,8 +31,19 @@ export async function getJoursFeries(): Promise<JourFerie[]> {
   return data.map(mapApiJourFerieToJourFerie)
 }
 
-export async function getJoursFeriesByDate(DateInput: date): Promise<JourFerie[]> {
-  const response = await fetch(baseUrl(), { headers: { Accept: 'application/json' } })
+/**
+ * GET /jours-feries?mois=MM&annee=YYYY → jours fériés d'un mois donné.
+ *
+ * @param moisAnnee Valeur d'un `<input type="month">` au format `YYYY-MM`.
+ */
+export async function getJoursFeriesByDate(moisAnnee: string): Promise<JourFerie[]> {
+  const [annee, mois] = moisAnnee.split('-')
+  if (!annee || !mois) {
+    return []
+  }
+
+  const url = `${baseUrl()}?mois=${mois}&annee=${annee}`
+  const response = await fetch(url, { headers: { Accept: 'application/json' } })
 
   if (!response.ok) {
     throw new Error(`Erreur API : ${response.status}`)

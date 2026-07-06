@@ -125,10 +125,7 @@ export async function createPayment(form: PaymentFormPayload): Promise<number> {
  * `PaymentSalary->fetch($id)` puis met à jour la fiche). On envoie le montant,
  * la date et le type de paiement.
  */
-export async function updatePayment(
-  paymentId: number,
-  form: PaymentFormPayload,
-): Promise<void> {
+export async function updatePayment(paymentId: number, form: PaymentFormPayload): Promise<void> {
   if (!API_URL || !API_KEY) {
     throw new Error('Configuration API Dolibarr manquante')
   }

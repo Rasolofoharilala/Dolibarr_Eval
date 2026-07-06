@@ -6,10 +6,9 @@ import {
   createJourFerie as createJourFerieApi,
   updateJourFerie as updateJourFerieApi,
   deleteJourFerie as deleteJourFerieApi,
-  getJoursFeriesByDate
+  getJoursFeriesByDate,
 } from '@/services/jourFerieService'
 import type { JourFerie, JourFerieForm } from '@/models/JourFerie'
-
 
 /**
  * Store jours fériés.
@@ -36,18 +35,17 @@ export const useJourFerieStore = defineStore('jourFerie', () => {
     }
   }
 
-  async function getJoursFeriesByDateStore(date: Date): Promise<JourFerie[]> {
-    loading.value = true
-    error.value = null
+  /**
+   * Jours fériés d'un mois donné (`YYYY-MM`). Ne modifie PAS la liste globale
+   * `joursFeries` : renvoie juste le sous-ensemble pour la page qui le demande.
+   */
+  async function getJoursFeriesByMois(moisAnnee: string): Promise<JourFerie[]> {
     try {
-      joursFeries.value = await getJoursFeriesByDate(date)
-      return joursFeries.value
+      return await getJoursFeriesByDate(moisAnnee)
     } catch (err) {
       error.value = 'Impossible de charger les jours fériés'
       console.error(err)
       return []
-    } finally {
-      loading.value = false
     }
   }
 
@@ -105,7 +103,7 @@ export const useJourFerieStore = defineStore('jourFerie', () => {
     saving,
     error,
     loadJoursFeries,
-    getJoursFeriesByDate,
+    getJoursFeriesByMois,
     createJourFerie,
     updateJourFerie,
     deleteJourFerie,

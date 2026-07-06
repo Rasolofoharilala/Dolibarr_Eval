@@ -13,8 +13,8 @@ export function useJourFerieForm() {
   const editingId = ref<number | null>(null)
 
   const libelle = ref('')
-  const dateDebut = ref('')
-  const dateFin = ref('')
+  // Un jour férié = une date unique.
+  const date = ref('')
 
   /** Est-on en train de modifier un jour férié existant ? */
   const isEditing = computed(() => editingId.value !== null)
@@ -23,37 +23,33 @@ export function useJourFerieForm() {
   function reset() {
     editingId.value = null
     libelle.value = ''
-    dateDebut.value = ''
-    dateFin.value = ''
+    date.value = ''
   }
 
   /** Remplit le formulaire depuis un jour férié existant (mode édition). */
   function fillFrom(jour: JourFerie) {
     editingId.value = jour.id
     libelle.value = jour.libelle
-    dateDebut.value = jour.dateDebut
-    dateFin.value = jour.dateFin
+    date.value = jour.date
   }
 
   /** Construit le viewmodel de formulaire à partir des champs. */
   function toForm(): JourFerieForm {
     return {
       libelle: libelle.value.trim(),
-      dateDebut: dateDebut.value,
-      dateFin: dateFin.value,
+      date: date.value,
     }
   }
 
-  /** Validation minimale : libellé et dates requis. */
+  /** Validation minimale : libellé et date requis. */
   function isValid(): boolean {
-    return Boolean(libelle.value.trim() && dateDebut.value && dateFin.value)
+    return Boolean(libelle.value.trim() && date.value)
   }
 
   return {
     editingId,
     libelle,
-    dateDebut,
-    dateFin,
+    date,
     isEditing,
     reset,
     fillFrom,

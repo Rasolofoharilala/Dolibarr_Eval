@@ -5,28 +5,24 @@
 // createTables() qui ne s'exécute qu'une fois sur une base vierge, ces
 // migrations tournent à CHAQUE démarrage : elles doivent donc être
 // IDEMPOTENTES (ré-exécutables sans erreur ni double effet).
+import { db } from './connection'
+
+function columnExists(table: string, column: string): boolean {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]
+  return cols.some((c) => c.name === column)
+}
 
 export function runMigrations() {
-  // Ajouter ici les évolutions de schéma sur des tables existantes.
-  //
-  // --- EXEMPLE (désactivé) : ajout de la colonne `remunere` sur jours_feries.
-  // Modèle d'une migration idempotente. SQLite n'a pas de « ADD COLUMN IF NOT
-  // EXISTS » : on vérifie donc soi-même la présence de la colonne (via le
-  // helper `columnExists` ci-dessous) avant de l'ajouter, pour que relancer le
-  // serveur plusieurs fois ne pose aucun problème.
-  //
-  // Laissé commenté volontairement : `remunere` a été retirée du schéma, on ne
-  // veut pas la réintroduire. Pour tester une vraie migration, décommenter le
-  // bloc ci-dessous ET son import/helper.
-  //
-  // import { db } from './connection'   // (à remonter en haut du fichier)
-  //
-  // function columnExists(table: string, column: string): boolean {
-  //   const cols = db.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]
-  //   return cols.some((c) => c.name === column)
-  // }
-  //
-  // if (!columnExists('jours_feries', 'remunere')) {
-  //   db.exec(`ALTER TABLE jours_feries ADD COLUMN remunere INTEGER NOT NULL DEFAULT 0`)
-  // }
+  // --- jours_feries : passage de l'intervalle (date_debut/date_fin) à une DATE
+  // unique (`date`). On ajoute la colonne si absente, puis on initialise sa
+  // valeur à partir de `date_debut` pour les lignes existantes qui ne l'ont pas
+  // encore. Idempotent : relançable sans double effet.
+  if (!columnExists('jours_feries', 'date')) {
+    db.exec(`ALTER TABLE jours_feries ADD COLUMN date TEXT`)
+  }
+  db.exec(`
+    UPDATE jours_feries
+    SET date = date_debut
+    WHERE date IS NULL OR date = ''
+  `)
 }

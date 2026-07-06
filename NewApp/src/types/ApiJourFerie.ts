@@ -8,6 +8,9 @@
 export type ApiJourFerie = {
   id: number
   libelle: string
+  // Date UNIQUE du jour férié (référence). date_debut/date_fin conservés pour
+  // compatibilité avec l'ancien schéma d'intervalle.
+  date: string
   date_debut: string
   date_fin: string
   date_creation: string

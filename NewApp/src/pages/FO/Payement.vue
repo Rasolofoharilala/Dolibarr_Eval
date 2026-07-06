@@ -238,7 +238,12 @@ async function enregistrerEdition(salaireId: number) {
                       >
                         {{ saving ? 'Enregistrement…' : 'Enregistrer' }}
                       </button>
-                      <button type="button" class="cancel-btn" :disabled="saving" @click="annulerEdition">
+                      <button
+                        type="button"
+                        class="cancel-btn"
+                        :disabled="saving"
+                        @click="annulerEdition"
+                      >
                         Annuler
                       </button>
                     </td>

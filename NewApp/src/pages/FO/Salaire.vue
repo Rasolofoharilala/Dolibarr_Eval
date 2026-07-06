@@ -395,11 +395,7 @@ function annuler() {
             {{ editingSalaireId !== null ? 'METTRE À JOUR' : 'ENREGISTRER' }}
           </button>
 
-          <button
-            v-if="editingSalaireId === null"
-            type="button"
-            @click="enregistrerEtNouveau"
-          >
+          <button v-if="editingSalaireId === null" type="button" @click="enregistrerEtNouveau">
             ENREGISTRER ET NOUVEAU
           </button>
 

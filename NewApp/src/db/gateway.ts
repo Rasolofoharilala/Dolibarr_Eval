@@ -8,22 +8,27 @@ import {
   DELETE_JOUR_FERIE,
   DELETE_ALL_JOURS_FERIES,
   RESET_SEQUENCES,
-  SELECT_JOUR_FERIE_BY_MOIS_ANNEE
+  SELECT_JOUR_FERIE_BY_MOIS_ANNEE,
 } from './queries'
 
 // Forme d'une ligne telle que stockée / renvoyée par SQLite.
 export type JourFerieRow = {
   id: number
   libelle: string
+  date: string
   date_debut: string
   date_fin: string
   date_creation: string
 }
 
+// Un jour férié est une DATE UNIQUE (`date`). `dateDebut`/`dateFin` restent
+// facultatifs pour la compatibilité avec l'ancien formulaire ; à défaut, ils
+// retombent sur `date`.
 export type JourFerieInput = {
   libelle: string
-  dateDebut: string
-  dateFin: string
+  date: string
+  dateDebut?: string
+  dateFin?: string
 }
 
 export function getAllJoursFeries(): JourFerieRow[] {
@@ -34,18 +39,30 @@ export function getJourFerieById(id: number): JourFerieRow | undefined {
   return db.prepare(SELECT_JOUR_FERIE_BY_ID).get(id) as JourFerieRow | undefined
 }
 
-export function getJourFerieByDate(date: Date): JourFerieRow | undefined {
-  return db.prepare(SELECT_JOUR_FERIE_BY_MOIS_ANNEE).get(date) as JourFerieRow | undefined
+/**
+ * Jours fériés d'un mois/année donné. Le SQL filtre sur le mois et l'année de
+ * la colonne `date` (deux paramètres `'MM'` et `'YYYY'`).
+ */
+export function getJoursFeriesByMoisAnnee(mois: string, annee: string): JourFerieRow[] {
+  return db.prepare(SELECT_JOUR_FERIE_BY_MOIS_ANNEE).all(mois, annee) as JourFerieRow[]
 }
 
 export function createJourFerie(input: JourFerieInput): JourFerieRow {
-  const result = db.prepare(INSERT_JOUR_FERIE).run(input.libelle, input.dateDebut, input.dateFin)
+  const result = db
+    .prepare(INSERT_JOUR_FERIE)
+    .run(input.libelle, input.date, input.dateDebut ?? input.date, input.dateFin ?? input.date)
 
   return getJourFerieById(Number(result.lastInsertRowid))!
 }
 
 export function updateJourFerie(id: number, input: JourFerieInput): JourFerieRow | undefined {
-  db.prepare(UPDATE_JOUR_FERIE).run(input.libelle, input.dateDebut, input.dateFin, id)
+  db.prepare(UPDATE_JOUR_FERIE).run(
+    input.libelle,
+    input.date,
+    input.dateDebut ?? input.date,
+    input.dateFin ?? input.date,
+    id,
+  )
 
   return getJourFerieById(id)
 }

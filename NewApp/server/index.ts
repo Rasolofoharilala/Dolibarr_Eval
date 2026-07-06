@@ -9,6 +9,7 @@ import { createTables } from '../src/db/schema'
 import { runMigrations } from '../src/db/migrations'
 import {
   getAllJoursFeries,
+  getJoursFeriesByMoisAnnee,
   createJourFerie,
   updateJourFerie,
   deleteJourFerie,
@@ -55,10 +56,13 @@ function readBody(req: import('node:http').IncomingMessage): Promise<unknown> {
 
 function parseInput(body: unknown): JourFerieInput {
   const b = (body ?? {}) as Record<string, unknown>
+  // `date` est la référence ; à défaut on retombe sur dateDebut (compat).
+  const date = String(b.date ?? b.dateDebut ?? '')
   return {
     libelle: String(b.libelle ?? ''),
-    dateDebut: String(b.dateDebut ?? ''),
-    dateFin: String(b.dateFin ?? ''),
+    date,
+    dateDebut: b.dateDebut !== undefined ? String(b.dateDebut) : date,
+    dateFin: b.dateFin !== undefined ? String(b.dateFin) : date,
   }
 }
 
@@ -91,8 +95,15 @@ const server = createServer(async (req, res) => {
 
     const id = segments[1] ? Number(segments[1]) : null
 
-    // GET /jours-feries
+    // GET /jours-feries  — optionnellement filtré par ?mois=MM&annee=YYYY.
     if (method === 'GET' && id === null) {
+      const mois = url.searchParams.get('mois')
+      const annee = url.searchParams.get('annee')
+      if (mois && annee) {
+        // strftime attend un mois sur 2 chiffres ('01'..'12').
+        sendJson(res, 200, getJoursFeriesByMoisAnnee(mois.padStart(2, '0'), annee))
+        return
+      }
       sendJson(res, 200, getAllJoursFeries())
       return
     }
@@ -100,8 +111,8 @@ const server = createServer(async (req, res) => {
     // POST /jours-feries
     if (method === 'POST' && id === null) {
       const input = parseInput(await readBody(req))
-      if (!input.libelle || !input.dateDebut || !input.dateFin) {
-        sendJson(res, 400, { error: 'libelle, dateDebut et dateFin sont requis' })
+      if (!input.libelle || !input.date) {
+        sendJson(res, 400, { error: 'libelle et date sont requis' })
         return
       }
       sendJson(res, 201, createJourFerie(input))

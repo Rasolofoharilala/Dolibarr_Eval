@@ -4,8 +4,7 @@ import type { JourFerie, JourFerieForm } from '@/models/JourFerie'
 /** Payload envoyé à l'API (create/update). */
 export type ApiJourFeriePayload = {
   libelle: string
-  dateDebut: string
-  dateFin: string
+  date: string
 }
 
 /** Donnée brute API → model métier. */
@@ -13,6 +12,8 @@ export function mapApiJourFerieToJourFerie(raw: ApiJourFerie): JourFerie {
   return {
     id: raw.id,
     libelle: raw.libelle,
+    // Compat : si `date` absent (ancienne donnée), retombe sur date_debut.
+    date: raw.date ?? raw.date_debut,
     dateDebut: raw.date_debut,
     dateFin: raw.date_fin,
     dateCreation: raw.date_creation,
@@ -23,7 +24,6 @@ export function mapApiJourFerieToJourFerie(raw: ApiJourFerie): JourFerie {
 export function mapJourFerieFormToPayload(form: JourFerieForm): ApiJourFeriePayload {
   return {
     libelle: form.libelle,
-    dateDebut: form.dateDebut,
-    dateFin: form.dateFin,
+    date: form.date,
   }
 }

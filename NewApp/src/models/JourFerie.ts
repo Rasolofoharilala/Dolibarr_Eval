@@ -6,6 +6,9 @@
 export type JourFerie = {
   id: number
   libelle: string
+  // Date UNIQUE du jour férié (`YYYY-MM-DD`). C'est la référence pour la
+  // génération de salaire au jour.
+  date: string
   dateDebut: string
   dateFin: string
   dateCreation: string
@@ -19,6 +22,6 @@ export type JourFerie = {
  */
 export type JourFerieForm = {
   libelle: string
-  dateDebut: string
-  dateFin: string
+  // Un jour férié = une date unique.
+  date: string
 }

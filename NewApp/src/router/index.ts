@@ -69,12 +69,12 @@ const router = createRouter({
     {
       path: '/fo/SalaireJour',
       name: 'salaire-jour',
-      component: SalaireJour
+      component: SalaireJour,
     },
     {
       path: '/bo',
       redirect: '/bo/accueil',
-    },    
+    },
     {
       path: '/bo/accueil',
       name: 'bo-accueil',
